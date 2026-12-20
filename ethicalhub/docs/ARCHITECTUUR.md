@@ -122,6 +122,8 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 - **Accountverwijdering anonimiseert, maar wist niet alles:** inzendingen, meldingen en de moderatielog blijven bestaan zonder naam. Vrije tekst die de gebruiker zelf schreef (bv. in een melding) kan nog naar die persoon verwijzen.
 - **IP-hashing is pseudonimisering, geen anonimisering** (AVG/GDPR blijft van toepassing). VPN's en
   Tor omzeilen IP-limieten.
+- **Eén server is één storingspunt.** De Compose-opstelling is bedoeld voor een kleine start. Zonder offsite back-ups en een geoefend herstel is een defecte server gegevensverlies. Volumetrische DDoS-aanvallen vangt de opstelling niet op.
+- **Afhankelijkheden zijn niet exact gepind.** Builds kunnen een nieuwere patchversie binnenhalen dan getest. `pip-audit` en Dependabot beperken het risico, een lockfile met hashes zou het wegnemen.
 - **Juridisch:** aansprakelijkheid en de reikwijdte van strafbepalingen rond "hulpmiddelen" voor
   computercriminaliteit verschillen per land; laat dit door een jurist toetsen.
 
@@ -132,4 +134,4 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 3. ~~**Moderatie volwassener maken.**~~ Gedaan: reputatie met tiers, reviewer-aanbevelingen, bezwaarprocedure, berichten en moderatorendigest. Vervolg: e-mailnotificaties voor gebruikers (opt-in), statistieken per moderator, en een tijdslimiet (SLA) op de wachtrij.
 4. ~~**Accountbeveiliging.**~~ Gedaan: TOTP-2FA met herstelcodes (verplicht voor moderatoren en staff), wachtwoordherstel en -wijziging, controle op gelekte wachtwoorden. Vervolg: passkeys/WebAuthn, versleutelde opslag van TOTP-geheimen, en een overzicht van actieve sessies met "overal uitloggen".
 5. ~~**Privacy en compliance.**~~ Gedaan: privacyverklaring met bewaartermijnen uit de code, dagelijkse opschoning (`purge_data`), export en verwijdering van het eigen account, verwerkingsregister en checklist voor de juridische review. Vervolg: de juridische review zelf (niet te automatiseren), e-mailbevestiging bij wijziging van e-mailadres, en anonimisering van langdurig inactieve accounts.
-6. **Productie en monitoring:** Docker-image, CI met tests en `check --deploy`, dependency-scanning, foutmonitoring, back-ups, WAF/bot-bescherming voor de publieke pagina's.
+6. ~~**Productie en monitoring.**~~ Gedaan: Docker-image (read-only, non-root) met Compose-stack (Caddy met automatische HTTPS, PostgreSQL, Redis), CI-workflow voor EthicalHub (tests op SQLite en PostgreSQL, `check --deploy`, `pip-audit`, Docker-smoketest), Dependabot, health check, foutmeldingen per e-mail en optioneel Sentry met strikte privacy-instellingen, back-up- en herstelscripts, draaiboek in `docs/PRODUCTIE.md`. Vervolg: een gepinde lockfile met hashes, versleutelde offsite back-ups automatiseren, en een CDN/WAF vóór de server bij groei.

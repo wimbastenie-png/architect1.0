@@ -1,0 +1,10 @@
+# Weekly update PRs for EthicalHub's Python dependencies, and base image.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /ethicalhub
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /ethicalhub
+    schedule: {interval: weekly}

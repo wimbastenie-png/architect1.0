@@ -34,11 +34,12 @@
 <tr><td>Account, inzendingen, beoordelingen, meldingen, bezwaren</td><td>zolang je account bestaat</td><td>zie punt 5</td></tr>
 <tr><td>Moderatielog</td><td>zolang de betrokken tool in de catalogus staat</td><td>verwijderd met de tool</td></tr>
 </tbody></table>
-<p>Serverlogs van de hostingomgeving bewaren we maximaal 30 dagen, tenzij ze nodig zijn voor een lopend onderzoek naar een beveiligingsincident.</p>
+<p>Serverlogs van de hostingomgeving bewaren we maximaal 30 dagen, tenzij ze nodig zijn voor een lopend onderzoek naar een beveiligingsincident. Back-ups van de database bewaren we {{ backup_days }} dagen. Gegevens die je verwijdert of die we opschonen, verdwijnen dus uiterlijk na die termijn ook uit de back-ups.</p>
 
 <h2>4. Met wie we gegevens delen</h2>
 <ul>
   <li><strong>Hosting- en e-mailproviders</strong> die als verwerker voor ons werken, op basis van een verwerkersovereenkomst. <em>[In te vullen: namen en vestigingsland.]</em></li>
+  {% if error_monitoring %}<li><strong>Foutmonitoring</strong>: bij een technische fout ontvangt onze foutmonitoringdienst een foutrapport met de URL zonder querystring, de browserversie en technische details. Er worden geen naam, IP-adres, cookies of formulierinhoud meegestuurd. <em>[In te vullen: dienst en vestigingsland.]</em></li>{% endif %}
   <li><strong>Have I Been Pwned</strong> (controle op gelekte wachtwoorden): alleen de eerste 5 tekens van de SHA-1-hash van je wachtwoord. Je wachtwoord, gebruikersnaam en IP-adres worden niet doorgegeven.</li>
   <li><strong>GitHub en GitLab</strong>: we vragen daar periodiek publieke informatie over repositories op. Daarbij worden geen gegevens over jou verstuurd.</li>
   <li><strong>Bevoegde autoriteiten</strong>, alleen als de wet ons daartoe verplicht (6.1.c).</li>
