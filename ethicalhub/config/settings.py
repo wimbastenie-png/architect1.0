@@ -51,6 +51,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.middleware.TwoFactorEnforcementMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -113,6 +114,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+# Breached-password check (HIBP k-anonymity). Off by default in development to avoid network calls.
+if env_bool("PWNED_PASSWORDS_CHECK", not DEBUG):
+    AUTH_PASSWORD_VALIDATORS.append({"NAME": "accounts.validators.PwnedPasswordValidator"})
+# Moderators, staff and superusers must use TOTP 2FA (on by default in production).
+REQUIRE_2FA_FOR_MODERATORS = env_bool("REQUIRE_2FA_FOR_MODERATORS", not DEBUG)
+PASSWORD_RESET_TIMEOUT = 60 * 60  # Reset links are valid for one hour.
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "catalog:tool_list"
 LOGOUT_REDIRECT_URL = "core:home"
@@ -207,6 +214,8 @@ RATE_LIMITS = {
     "progress": (120, 60 * 60),
     "vote": (60, 60 * 60),
     "appeal": (3, 24 * 60 * 60),
+    "2fa": (10, 15 * 60),
+    "password_reset": (5, 60 * 60),
 }
 
 # E-mail (moderator digest). Console backend in development.

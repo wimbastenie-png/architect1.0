@@ -57,6 +57,15 @@ gecureerde tools en eigendomsoverdrachten komen alleen in de wachtrij ("Broncont
 - **Digest voor moderatoren** (e-mail, alleen als er iets veranderde), bv. elke 4 uur via cron:
   `python manage.py notify_moderators` (`--dry-run` om te bekijken). Stel `EMAIL_HOST` e.a. in (zie `.env.example`).
 
+## Accountbeveiliging
+
+- **Tweestapsverificatie (TOTP)** via `/account/beveiliging/`: QR-code voor elke authenticator-app, 10 herstelcodes (eenmalig, gehasht opgeslagen). Inloggen gebeurt dan in twee stappen; codes kunnen niet hergebruikt worden.
+- **Verplicht voor moderatoren, staff en superusers** (`REQUIRE_2FA_FOR_MODERATORS`, standaard aan in productie, uit in DEBUG). Zonder 2FA worden zij naar de instelpagina gestuurd; de admin-login loopt via de gewone login, zodat 2FA niet te omzeilen is.
+- **Wachtwoordherstel** via e-mail (link één uur geldig, rate limited; werkt alleen als de gebruiker een e-mailadres opgaf) en **wachtwoord wijzigen**.
+- **Gelekte wachtwoorden** worden geweigerd via de Have I Been Pwned-API met k-anonimiteit (alleen 5 tekens van de SHA-1-hash verlaten de server; bij een storing wordt de check overgeslagen). `PWNED_PASSWORDS_CHECK`, standaard aan in productie; vereist uitgaande toegang tot `api.pwnedpasswords.com`.
+
+Na het bijwerken: `python manage.py migrate`. Bestaande moderatoren moeten bij hun volgende bezoek 2FA instellen.
+
 ## Tests
 
 ```bash

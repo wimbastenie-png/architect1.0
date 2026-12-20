@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Tweestapsverificatie instellen{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Tweestapsverificatie instellen</h1>
+{% if required %}<div class="warn">Je account heeft extra rechten (moderator of beheerder). Tweestapsverificatie is daarom verplicht.</div>{% endif %}
+<ol>
+  <li>Installeer een authenticator-app (bv. Aegis, 2FAS, Google Authenticator, of een wachtwoordbeheerder met TOTP).</li>
+  <li>Scan deze QR-code, of voer de sleutel handmatig in.</li>
+  <li>Geef ter controle de 6-cijferige code die de app toont.</li>
+</ol>
+<p><img class="qr" src="{{ qr }}" alt="QR-code voor je authenticator-app" width="240" height="240"></p>
+<p>Sleutel: <code class="secret">{{ secret }}</code></p>
+<form method="post" class="form">{% csrf_token %}
+  <div class="field"><label for="code">Code uit de app</label>
+  <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+  <button class="btn">Inschakelen</button>
+</form>
+</div>
+{% endblock %}
