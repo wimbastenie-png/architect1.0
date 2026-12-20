@@ -5,6 +5,6 @@ qrcode>=7.4
 # Production only:
 gunicorn>=22.0
 psycopg[binary]>=3.1
-redis>=5.0
+redis>=8.2.1
 # Optional error monitoring (only used when SENTRY_DSN is set):
 sentry-sdk>=3.0,<4  # settings use the 3.x data_collection option
