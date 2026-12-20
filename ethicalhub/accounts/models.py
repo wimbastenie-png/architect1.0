@@ -59,3 +59,26 @@ def record_acceptance(user, request, confirmed_authorization: bool):
         ip_hash=request_fingerprint(request),
         confirmed_authorization=confirmed_authorization,
     )
+
+
+class TwoFactorDevice(models.Model):
+    """TOTP authenticator for one user. Only `confirmed` devices are enforced at login."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="totp_device")
+    secret = models.CharField(max_length=64)
+    confirmed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    # Highest time step accepted so far: a code can never be used twice.
+    last_used_step = models.BigIntegerField(default=-1)
+
+    def __str__(self):
+        return f"2FA van {self.user} ({'actief' if self.confirmed else 'in te stellen'})"
+
+
+class RecoveryCode(models.Model):
+    """Single-use backup code. Only a keyed hash is stored (codes are long random values)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=64, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)

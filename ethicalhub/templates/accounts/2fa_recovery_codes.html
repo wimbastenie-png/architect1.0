@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Herstelcodes{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>{% if first_time %}Tweestapsverificatie is ingeschakeld{% else %}Nieuwe herstelcodes{% endif %}</h1>
+<div class="warn"><strong>Bewaar deze herstelcodes nu</strong> op een veilige plek (bv. in je wachtwoordbeheerder). Elke code werkt één keer, als je je authenticator-app kwijt bent. Je ziet ze maar één keer{% if not first_time %}; de vorige codes werken niet meer{% endif %}.</div>
+<ul class="codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+<p><a class="btn" href="{% url 'accounts:security' %}">Ik heb ze bewaard</a></p>
+</div>
+{% endblock %}

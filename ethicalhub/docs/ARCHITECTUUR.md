@@ -39,6 +39,7 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | `Report` | tool, reporter, reason, details, status, handled_by/at, resolution_note | Eén open melding per gebruiker per tool |
 | `OutboundClick` | tool, user, kind, ip_hash, user_agent, created_at | "Downloadlog"; alleen gehasht IP |
 | `ModerationAction` | tool, report, actor, action, note | Append-only audit trail |
+| `TwoFactorDevice` / `RecoveryCode` | secret, confirmed, last_used_step / code_hash (HMAC), used_at | TOTP-2FA met replaybescherming; herstelcodes eenmalig en gehasht |
 | `Profile` / `TermsAcceptance` | terms_version, is_restricted, reputation / version, accepted_at, ip_hash | Bewijs van akkoord per versie |
 
 ### Pagina's
@@ -92,6 +93,8 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | Vertrouwde reviewers (door moderatoren aangeduid) geven gemotiveerde aanbevelingen; niet op eigen inzending | `moderation/services.cast_vote` |
 | Bezwaarprocedure met vier-ogenprincipe (niet de indiener en niet wie de beslissing nam); gegrond = terug naar wachtrij of herstel | `moderation/services.decide_appeal` |
 | Berichten aan gebruikers bij beslissingen (met reden); e-maildigest aan moderatoren bij open werk | `moderation/services.notify`, `notify_moderators` |
+| TOTP-2FA (optioneel voor iedereen, verplicht voor moderatoren/staff), login in twee stappen met rate limit, max. 5 pogingen en geen hergebruik van codes; admin-login omgeleid | `accounts/twofactor.py`, `accounts/middleware.py` |
+| Wachtwoordherstel (1 uur geldig, rate limited, geen automatische login zodat 2FA blijft gelden) en weigering van gelekte wachtwoorden (HIBP k-anonimiteit) | `accounts/security_views.py`, `accounts/validators.py` |
 | Append-only audit trail van alle moderatieacties | `ModerationAction`, admin zonder wijzigrechten |
 | Honeypotveld tegen bots bij registratie | `SignupForm.website` |
 | Gepubliceerd inhoudsbeleid met geweigerde categorieën | `core/policy.py`, `/beleid/` |
@@ -114,6 +117,7 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
   eigenaar of een gecompromitteerd account; daarvoor blijven meldingen en herbeoordeling nodig.
 - **Meldingen kunnen misbruikt worden** om community-tools te laten verbergen. Moderatoren moeten
   auto-hides snel herbeoordelen.
+- **2FA-geheimen staan onversleuteld in de database** (zoals bij de meeste Django-oplossingen): wie de database leest, kan codes genereren. Beperk databasetoegang en versleutel back-ups.
 - **IP-hashing is pseudonimisering, geen anonimisering** (AVG/GDPR blijft van toepassing). VPN's en
   Tor omzeilen IP-limieten.
 - **Juridisch:** aansprakelijkheid en de reikwijdte van strafbepalingen rond "hulpmiddelen" voor
@@ -124,6 +128,6 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 1. ~~**Zoeken en ontdekken:** PostgreSQL full-text search en leerpaden per niveau en rol.~~ Gedaan: gewogen full-text search (Nederlandse stemming, prefix-matching, websearch-operatoren) en vijf leerpaden met voortgang. Vervolg: GIN-index via een gegenereerde `search_vector`-kolom zodra de catalogus groeit, en `pg_trgm` voor tikfouten.
 2. ~~**Integriteit van bronnen.**~~ Gedaan: `check_sources` (GitHub/GitLab) met baseline per repository, herbeoordelingswachtrij en releasesynchronisatie. Vervolg: andere codehosts (Codeberg, SourceForge), controle van homepage/docs-links, en signalering bij lange inactiviteit.
 3. ~~**Moderatie volwassener maken.**~~ Gedaan: reputatie met tiers, reviewer-aanbevelingen, bezwaarprocedure, berichten en moderatorendigest. Vervolg: e-mailnotificaties voor gebruikers (opt-in), statistieken per moderator, en een tijdslimiet (SLA) op de wachtrij.
-4. **Accountbeveiliging:** optionele TOTP-2FA (verplicht voor moderatoren), wachtwoordherstel via e-mail, controle tegen gelekte wachtwoorden (k-anonimiteit, HIBP-API).
+4. ~~**Accountbeveiliging.**~~ Gedaan: TOTP-2FA met herstelcodes (verplicht voor moderatoren en staff), wachtwoordherstel en -wijziging, controle op gelekte wachtwoorden. Vervolg: passkeys/WebAuthn, versleutelde opslag van TOTP-geheimen, en een overzicht van actieve sessies met "overal uitloggen".
 5. **Privacy en compliance:** privacyverklaring, bewaartermijnen met automatische opschoning van klik- en IP-logs (bv. 90 dagen), verwerkingsregister, juridische review van voorwaarden en beleid.
 6. **Productie en monitoring:** Docker-image, CI met tests en `check --deploy`, dependency-scanning, foutmonitoring, back-ups, WAF/bot-bescherming voor de publieke pagina's.

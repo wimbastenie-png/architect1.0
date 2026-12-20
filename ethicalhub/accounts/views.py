@@ -1,4 +1,5 @@
 import logging
+import time
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -10,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 
 from core.ratelimit import rate_limit
 
+from . import twofactor
 from .decorators import safe_next
 from .forms import AcceptTermsForm, SignupForm
 from moderation.reputation import TIER_LABELS, daily_submission_cap
@@ -41,6 +43,17 @@ def signup(request):
 class RateLimitedLoginView(auth_views.LoginView):
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        user = form.get_user()
+        if twofactor.is_enabled(user):
+            # Password OK, but no session yet: the code step logs the user in.
+            self.request.session[twofactor.SESSION_PENDING] = {
+                "uid": user.pk, "ts": int(time.time()), "backend": user.backend,
+                "next": self.get_success_url(), "attempts": 0,
+            }
+            return redirect("accounts:2fa_verify")
+        return super().form_valid(form)
 
     def form_invalid(self, form):
         logger.info("login_failed username=%r", self.request.POST.get("username", "")[:30])

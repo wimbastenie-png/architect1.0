@@ -3,6 +3,7 @@
 <h1>Mijn account</h1>
 <p>Voorwaarden: {% if profile.has_current_terms %}akkoord met versie {{ profile.terms_version }} op {{ profile.terms_accepted_at|date:"d-m-Y H:i" }}{% else %}<a href="{% url 'accounts:accept_terms' %}">accepteer de huidige versie</a>{% endif %}.
 {% if profile.is_restricted %}<br><strong>Je account is beperkt door de moderatie.</strong>{% endif %}</p>
+<p><a href="{% url 'accounts:security' %}">Beveiliging</a>: tweestapsverificatie, wachtwoord wijzigen.</p>
 <p>Reputatie: <strong>{{ profile.reputation }}</strong> <span class="badge">{{ tier_label }}</span> · je kunt {{ submission_cap }} tool{{ submission_cap|pluralize:"s" }} per 24 uur inzenden. <a href="{% url 'core:policy' %}#reputatie">Hoe werkt reputatie?</a></p>
 
 <h2>Mijn inzendingen</h2>

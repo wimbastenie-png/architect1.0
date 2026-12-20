@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Beveiliging{% endblock %}
+{% block content %}
+<h1>Beveiliging van je account</h1>
+<section class="box">
+  <h2>Tweestapsverificatie</h2>
+  {% if enabled %}
+    <p><span class="badge ok">Ingeschakeld</span> Nog {{ remaining }} ongebruikte herstelcode{{ remaining|pluralize }}.</p>
+    {% if remaining < 3 %}<p class="warn">Je hebt bijna geen herstelcodes meer. Maak nieuwe aan.</p>{% endif %}
+    <form method="post" action="{% url 'accounts:2fa_regenerate' %}" class="inline-form">{% csrf_token %}
+      <input name="code" inputmode="numeric" maxlength="6" required placeholder="Code uit je app">
+      <button class="btn secondary">Nieuwe herstelcodes</button>
+    </form>
+    {% if required %}
+      <p class="help">Voor moderatoren en beheerders is tweestapsverificatie verplicht en kan ze niet worden uitgeschakeld.</p>
+    {% else %}
+      <h3>Uitschakelen</h3>
+      <form method="post" action="{% url 'accounts:2fa_disable' %}" class="inline-form">{% csrf_token %}
+        <input type="password" name="password" required placeholder="Wachtwoord" autocomplete="current-password">
+        <input name="code" maxlength="20" required placeholder="Code of herstelcode">
+        <button class="btn danger">Uitschakelen</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p><span class="badge muted">Uit</span> Bescherm je account met een code uit een authenticator-app, naast je wachtwoord.</p>
+    <p><a class="btn" href="{% url 'accounts:2fa_setup' %}">Inschakelen</a></p>
+  {% endif %}
+</section>
+<section class="box">
+  <h2>Wachtwoord</h2>
+  <p><a href="{% url 'accounts:password_change' %}">Wachtwoord wijzigen</a></p>
+  {% if not has_email %}<p class="help">Je hebt geen e-mailadres ingesteld, dus wachtwoordherstel via e-mail werkt niet voor jou. Bewaar je wachtwoord goed.</p>{% endif %}
+</section>
+{% endblock %}

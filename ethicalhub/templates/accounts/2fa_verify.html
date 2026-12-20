@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Verificatiecode{% endblock %}
+{% block content %}
+<div class="box narrow">
+<h1>Verificatiecode</h1>
+<p>Geef de 6-cijferige code uit je authenticator-app. Geen toegang tot je app? Gebruik een van je herstelcodes.</p>
+<form method="post" class="form">{% csrf_token %}
+  <div class="field"><label for="code">Code</label>
+  <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required autofocus></div>
+  <button class="btn">Bevestigen</button>
+</form>
+</div>
+{% endblock %}

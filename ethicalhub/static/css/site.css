@@ -87,3 +87,8 @@ textarea { min-height: 7rem; }
 /* Notifications */
 .notifications { list-style: none; padding: 0; }
 .notifications .unread { border-color: var(--accent); }
+
+/* Account security */
+.qr { background: #fff; padding: 8px; border-radius: 8px; }
+.secret { word-break: break-all; }
+.codes { columns: 2; list-style: none; padding: 0; font-size: 1.1rem; }
