@@ -12,6 +12,9 @@ from core.ratelimit import rate_limit
 
 from .decorators import safe_next
 from .forms import AcceptTermsForm, SignupForm
+from moderation.reputation import TIER_LABELS, daily_submission_cap
+from moderation.services import appeal_block_reason, last_appealable_action
+
 from .models import Profile, record_acceptance
 
 logger = logging.getLogger("security")
@@ -58,6 +61,14 @@ def accept_terms(request):
 @login_required
 def dashboard(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
-    submissions = request.user.submitted_tools.select_related("category").order_by("-created_at")
+    submissions = list(request.user.submitted_tools.select_related("category").order_by("-created_at"))
+    for t in submissions:
+        action = last_appealable_action(t) if (t.status == t.Status.REJECTED or t.is_hidden) else None
+        t.decision_note = action.note if action else ""
+        t.can_appeal = not appeal_block_reason(t, request.user)
     reports = request.user.reports.select_related("tool").order_by("-created_at")[:20]
-    return render(request, "accounts/dashboard.html", {"profile": profile, "submissions": submissions, "reports": reports})
+    appeals = request.user.appeals.select_related("tool")[:20]
+    return render(request, "accounts/dashboard.html", {
+        "profile": profile, "submissions": submissions, "reports": reports, "appeals": appeals,
+        "tier_label": TIER_LABELS[profile.tier], "submission_cap": daily_submission_cap(profile),
+    })

@@ -30,12 +30,16 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | `PathStep` | path, order, title, tool (optioneel), explanation, exercise | Link naar een tool alleen zolang die publiek zichtbaar is |
 | `StepProgress` | user, step, completed_at | Eigen voortgang per gebruiker |
 | `SourceCheck` | tool, checked_at, status, http_status, repo_id, full_name, archived, latest_release, note | Historiek van automatische broncontroles; `Tool` bewaart de goedgekeurde baseline (repo-id, eigenaar/naam) en de laatste status |
+| `ReviewVote` | tool, reviewer, recommendation, note | Aanbeveling van een vertrouwde reviewer; moderator beslist |
+| `Appeal` | tool, user, decision (snapshot), reason, status, handled_by/at, decision_note | Eén open bezwaar per tool; één per beslissing |
+| `Notification` | user, message, url (alleen intern pad), read_at | In-app berichten over beslissingen |
+| `DigestLog` | sent_at, signature, recipients | Voorkomt dat een ongewijzigde digest opnieuw wordt gemaild |
 | `ToolVersion` | tool, version, released_on, release_notes_url, is_latest | Uniek per tool+versie |
 | `Rating` | tool, user, score 1–5, comment | Eén per gebruiker per tool (DB-constraint) |
 | `Report` | tool, reporter, reason, details, status, handled_by/at, resolution_note | Eén open melding per gebruiker per tool |
 | `OutboundClick` | tool, user, kind, ip_hash, user_agent, created_at | "Downloadlog"; alleen gehasht IP |
 | `ModerationAction` | tool, report, actor, action, note | Append-only audit trail |
-| `Profile` / `TermsAcceptance` | terms_version, is_restricted / version, accepted_at, ip_hash | Bewijs van akkoord per versie |
+| `Profile` / `TermsAcceptance` | terms_version, is_restricted, reputation / version, accepted_at, ip_hash | Bewijs van akkoord per versie |
 
 ### Pagina's
 
@@ -49,6 +53,8 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | `/ga-naar/<slug>/<soort>/` | Tussenpagina met waarschuwing, gelogde redirect naar officiële bron |
 | `/tools/inzenden/` | Inzendformulier (login + akkoord + accountleeftijd) |
 | `/account/…` | Registreren, inloggen, voorwaarden accepteren, eigen inzendingen en meldingen |
+| `/moderatie/beoordelen/` | Reviewers: aanbevelingen bij inzendingen |
+| `/account/bezwaar/<slug>/`, `/account/berichten/` | Bezwaar indienen, berichten over beslissingen |
 | `/moderatie/` | Wachtrij: inzendingen (gesignaleerde eerst), meldingen, verborgen tools, klikpieken, audit trail |
 | `/voorwaarden/`, `/beleid/` | Gebruiksvoorwaarden, inhoudsbeleid met geweigerde categorieën |
 
@@ -82,6 +88,10 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | Logging van uitgaande klikken met HMAC-gehasht IP; overzicht van uitschieters voor moderatoren | `OutboundClick`, `moderation/queue.html` |
 | Accounts beperken zonder ze te verwijderen (audit trail blijft) | `Profile.is_restricted` |
 | Dagelijkse broncontrole: verdwenen of vervangen repository (andere id onder dezelfde link, bait-and-switch) verbergt een community-tool tot herbeoordeling; eigendomsoverdracht en problemen bij gecureerde tools komen in de wachtrij; gearchiveerde projecten krijgen een waarschuwing; tijdelijke API-fouten veranderen niets | `catalog/sourcecheck.py`, `check_sources` |
+| Reputatie uit moderatie-uitkomsten (herberekend, dus omkeerbaar): lage reputatie → 1 inzending/dag en meldingen tellen niet voor auto-hide; vertrouwd → ruimer quotum, nooit zonder moderatie | `moderation/reputation.py` |
+| Vertrouwde reviewers (door moderatoren aangeduid) geven gemotiveerde aanbevelingen; niet op eigen inzending | `moderation/services.cast_vote` |
+| Bezwaarprocedure met vier-ogenprincipe (niet de indiener en niet wie de beslissing nam); gegrond = terug naar wachtrij of herstel | `moderation/services.decide_appeal` |
+| Berichten aan gebruikers bij beslissingen (met reden); e-maildigest aan moderatoren bij open werk | `moderation/services.notify`, `notify_moderators` |
 | Append-only audit trail van alle moderatieacties | `ModerationAction`, admin zonder wijzigrechten |
 | Honeypotveld tegen bots bij registratie | `SignupForm.website` |
 | Gepubliceerd inhoudsbeleid met geweigerde categorieën | `core/policy.py`, `/beleid/` |
@@ -113,7 +123,7 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 
 1. ~~**Zoeken en ontdekken:** PostgreSQL full-text search en leerpaden per niveau en rol.~~ Gedaan: gewogen full-text search (Nederlandse stemming, prefix-matching, websearch-operatoren) en vijf leerpaden met voortgang. Vervolg: GIN-index via een gegenereerde `search_vector`-kolom zodra de catalogus groeit, en `pg_trgm` voor tikfouten.
 2. ~~**Integriteit van bronnen.**~~ Gedaan: `check_sources` (GitHub/GitLab) met baseline per repository, herbeoordelingswachtrij en releasesynchronisatie. Vervolg: andere codehosts (Codeberg, SourceForge), controle van homepage/docs-links, en signalering bij lange inactiviteit.
-3. **Moderatie volwassener maken:** reputatiescore (goedgekeurde inzendingen, terechte meldingen), trusted reviewers, bezwaarprocedure, notificaties naar moderatoren.
+3. ~~**Moderatie volwassener maken.**~~ Gedaan: reputatie met tiers, reviewer-aanbevelingen, bezwaarprocedure, berichten en moderatorendigest. Vervolg: e-mailnotificaties voor gebruikers (opt-in), statistieken per moderator, en een tijdslimiet (SLA) op de wachtrij.
 4. **Accountbeveiliging:** optionele TOTP-2FA (verplicht voor moderatoren), wachtwoordherstel via e-mail, controle tegen gelekte wachtwoorden (k-anonimiteit, HIBP-API).
 5. **Privacy en compliance:** privacyverklaring, bewaartermijnen met automatische opschoning van klik- en IP-logs (bv. 90 dagen), verwerkingsregister, juridische review van voorwaarden en beleid.
 6. **Productie en monitoring:** Docker-image, CI met tests en `check --deploy`, dependency-scanning, foutmonitoring, back-ups, WAF/bot-bescherming voor de publieke pagina's.

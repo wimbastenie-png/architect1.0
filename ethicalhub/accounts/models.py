@@ -9,12 +9,20 @@ class Profile(models.Model):
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     # Moderators can restrict a user without deleting the account (keeps the audit trail).
     is_restricted = models.BooleanField(default=False, help_text="Mag niets meer inzenden, melden of beoordelen.")
+    # Derived from moderation outcomes (see moderation/reputation.py); never edited by hand.
+    reputation = models.IntegerField(default=0)
 
     def has_current_terms(self) -> bool:
         return self.terms_version == settings.TERMS_VERSION
 
     def account_age_hours(self) -> float:
         return (timezone.now() - self.user.date_joined).total_seconds() / 3600
+
+    @property
+    def tier(self) -> str:
+        from moderation.reputation import tier_for
+
+        return tier_for(self)
 
     def __str__(self):
         return f"Profiel van {self.user}"

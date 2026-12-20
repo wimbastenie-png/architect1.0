@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Bezwaar maken{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Bezwaar tegen beslissing over {{ tool.name }}</h1>
+<p>Beslissing: <strong>{% if action %}{{ action.get_action_display }}{% else %}{{ tool.get_status_display }}{% endif %}</strong>{% if action.note %} – {{ action.note }}{% endif %}</p>
+<p class="help">Je kunt één keer bezwaar maken per beslissing. Een andere moderator dan wie de beslissing nam, behandelt het. Bij een gegrond bezwaar gaat een geweigerde inzending terug naar de wachtrij of wordt een verborgen tool hersteld.</p>
+<form method="post" class="form" novalidate>{% csrf_token %}
+  {% include "_form.html" %}
+  <button class="btn">Bezwaar indienen</button> <a href="{% url 'accounts:dashboard' %}">Annuleren</a>
+</form>
+</div>
+{% endblock %}

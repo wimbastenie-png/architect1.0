@@ -231,6 +231,10 @@ def apply_check(tool: Tool, info: RepoInfo) -> str:
             tool.is_hidden = True
             tool.hidden_reason = HIDDEN_REASON
         ModerationAction.objects.create(tool=tool, action=ModerationAction.Action.SOURCE_FLAG, note=note[:500])
+        if tool.is_hidden and tool.hidden_reason == HIDDEN_REASON and tool.submitted_by_id:
+            from moderation.services import notify
+
+            notify(tool.submitted_by, f"Je tool {tool.name} is tijdelijk verborgen: {note[:150]}", tool.get_absolute_url())
         logger.warning("source_flag tool=%s status=%s", tool.pk, status)
     tool.save()
     return status

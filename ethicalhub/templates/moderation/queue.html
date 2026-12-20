@@ -4,7 +4,9 @@
 <h2>Inzendingen ({{ pending|length }})</h2>
 {% for t in pending %}
 <div class="box{% if t.flag_reasons %} flagged{% endif %}">
-  <h3><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> <small>{{ t.category }} · door {{ t.submitted_by|default:"?" }} · {{ t.created_at|date:"d-m-Y H:i" }}</small></h3>
+  <h3><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> <small>{{ t.category }} · door {{ t.submitted_by|default:"?" }}{% if t.submitted_by.profile %} (reputatie {{ t.submitted_by.profile.reputation }}){% endif %} · {{ t.created_at|date:"d-m-Y H:i" }}</small></h3>
+  {% if t.tally.votes %}<p class="meta">Reviewers: {{ t.tally.approve }} × aanbevolen, {{ t.tally.reject }} × afgeraden</p>
+  <ul class="help">{% for v in t.tally.votes %}<li>{{ v.reviewer }}: {{ v.get_recommendation_display }} – {{ v.note }}</li>{% endfor %}</ul>{% endif %}
   {% if t.flag_reasons %}<p class="error">Signalen: {{ t.flag_reasons|linebreaksbr }}</p>{% endif %}
   <p>{{ t.summary }}</p>
   <p>Bron: <code>{{ t.source_url }}</code></p>
@@ -49,6 +51,21 @@
   </form>
 </div>
 {% empty %}<p>Geen bronnen die aandacht nodig hebben.</p>{% endfor %}
+
+<h2>Bezwaren ({{ appeals|length }})</h2>
+<p class="help">Behandel geen bezwaar tegen een beslissing die je zelf nam: dat wordt geweigerd (vier-ogenprincipe).</p>
+{% for a in appeals %}
+<div class="box">
+  <p><a href="{{ a.tool.get_absolute_url }}">{{ a.tool.name }}</a> – door {{ a.user }}{% if a.user.profile %} (reputatie {{ a.user.profile.reputation }}){% endif %} · {{ a.created_at|date:"d-m-Y H:i" }}</p>
+  <p><strong>Beslissing:</strong> {{ a.decision }}</p>
+  <p><strong>Bezwaar:</strong> {{ a.reason|linebreaksbr }}</p>
+  <form method="post" action="{% url 'moderation:decide_appeal' a.pk %}" class="inline-form">{% csrf_token %}
+    <input name="note" maxlength="500" minlength="5" required placeholder="Toelichting voor de indiener">
+    <button class="btn" name="decision" value="uphold">Gegrond</button>
+    <button class="btn secondary" name="decision" value="deny">Ongegrond</button>
+  </form>
+</div>
+{% empty %}<p>Geen open bezwaren.</p>{% endfor %}
 
 <h2>Verborgen tools</h2>
 {% for t in hidden %}<p><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> – {{ t.hidden_reason }}</p>{% empty %}<p>Geen.</p>{% endfor %}

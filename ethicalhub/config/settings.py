@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "accounts",
     "catalog",
     "learning",
+    "moderation",
 ]
 if os.environ.get("POSTGRES_DB"):
     INSTALLED_APPS.append("django.contrib.postgres")  # Full-text search helpers.
@@ -66,6 +67,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "moderation.context_processors.unread_notifications",
             ],
         },
     },
@@ -178,6 +180,12 @@ SITE_NAME = "EthicalHub"
 SUBMIT_MIN_ACCOUNT_AGE_HOURS = int(os.environ.get("SUBMIT_MIN_ACCOUNT_AGE_HOURS", "0" if DEBUG else "24"))
 # Successful submissions per user per 24 hours (failed form attempts do not count).
 SUBMISSIONS_PER_DAY = int(os.environ.get("SUBMISSIONS_PER_DAY", "3"))
+# Reputation tiers (see moderation/reputation.py).
+TRUSTED_REPUTATION = int(os.environ.get("TRUSTED_REPUTATION", "30"))
+TRUSTED_MIN_ACCOUNT_DAYS = int(os.environ.get("TRUSTED_MIN_ACCOUNT_DAYS", "30"))
+TRUSTED_SUBMISSIONS_PER_DAY = int(os.environ.get("TRUSTED_SUBMISSIONS_PER_DAY", "10"))
+# At or below this score a user is 'low reputation' (one rejection alone does not get you there).
+LOW_REPUTATION_THRESHOLD = int(os.environ.get("LOW_REPUTATION_THRESHOLD", "-10"))
 # Number of distinct reporters with a severe reason that hides a tool pending review.
 REPORT_AUTO_HIDE_THRESHOLD = int(os.environ.get("REPORT_AUTO_HIDE_THRESHOLD", "3"))
 # Only reports from accounts at least this old count towards auto-hide (anti-brigading).
@@ -197,7 +205,22 @@ RATE_LIMITS = {
     "outbound": (60, 60 * 60),
     "search": (120, 60),
     "progress": (120, 60 * 60),
+    "vote": (60, 60 * 60),
+    "appeal": (3, 24 * 60 * 60),
 }
+
+# E-mail (moderator digest). Console backend in development.
+if DEBUG and not os.environ.get("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "EthicalHub <noreply@example.org>")
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
 
 LOGGING = {
     "version": 1,

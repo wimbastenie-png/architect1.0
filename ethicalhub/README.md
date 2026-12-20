@@ -15,7 +15,7 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 export DJANGO_DEBUG=1                # Windows PowerShell: $env:DJANGO_DEBUG="1"
 python manage.py migrate
-python manage.py seed_catalog        # 11 categorieën, 20 tools, 5 leerpaden, groep 'Moderatoren'
+python manage.py seed_catalog        # 11 categorieën, 20 tools, 5 leerpaden, groepen 'Moderatoren' en 'Reviewers'
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -48,6 +48,15 @@ Zet `GITHUB_TOKEN` (alleen leesrechten op publieke repositories) voor een hogere
 Verdwenen of vervangen bronnen verbergen community-tools tot een moderator ze beoordeelt;
 gecureerde tools en eigendomsoverdrachten komen alleen in de wachtrij ("Broncontrole").
 
+## Moderatie door de community
+
+- **Reputatie** volgt uit moderatiebeslissingen (goedgekeurde/geweigerde inzendingen, terechte/afgewezen meldingen, reviewer-aanbevelingen). Vertrouwde leden krijgen een ruimer inzendquotum; meldingen van leden met lage reputatie tellen niet mee voor automatisch verbergen. Uitleg op `/beleid/#reputatie`.
+- **Reviewers**: voeg vertrouwde leden in de admin toe aan de groep **Reviewers**. Zij geven aanbevelingen op `/moderatie/beoordelen/`; moderatoren beslissen.
+- **Bezwaar**: indieners kunnen één keer per beslissing bezwaar maken tegen weigeren of verbergen; een andere moderator behandelt het.
+- **Berichten**: gebruikers krijgen in-app berichten over beslissingen (`/account/berichten/`).
+- **Digest voor moderatoren** (e-mail, alleen als er iets veranderde), bv. elke 4 uur via cron:
+  `python manage.py notify_moderators` (`--dry-run` om te bekijken). Stel `EMAIL_HOST` e.a. in (zie `.env.example`).
+
 ## Tests
 
 ```bash
@@ -73,6 +82,7 @@ ethicalhub/
 ├── accounts/          registratie met akkoordverklaring, login (rate limited), terms_required
 ├── catalog/           modellen, zoeken, screening, services (inzending/melding/moderatie), views, seed
 ├── learning/          leerpaden per rol/niveau, stappen, voortgang, seed
+├── moderation/        reputatie, reviewer-aanbevelingen, bezwaren, berichten, moderatorendigest
 ├── templates/         Django-templates (geen inline JS/CSS: strikte CSP)
 └── static/css/        stylesheet
 ```
