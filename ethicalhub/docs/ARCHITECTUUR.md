@@ -29,6 +29,7 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | `LearningPath` | title, slug, role (student/pentester/bugbounty/blueteam/ctf), level, summary, introduction, estimated_hours, is_published | Redactioneel beheerd (admin/seed), geen community-inzendingen |
 | `PathStep` | path, order, title, tool (optioneel), explanation, exercise | Link naar een tool alleen zolang die publiek zichtbaar is |
 | `StepProgress` | user, step, completed_at | Eigen voortgang per gebruiker |
+| `SourceCheck` | tool, checked_at, status, http_status, repo_id, full_name, archived, latest_release, note | Historiek van automatische broncontroles; `Tool` bewaart de goedgekeurde baseline (repo-id, eigenaar/naam) en de laatste status |
 | `ToolVersion` | tool, version, released_on, release_notes_url, is_latest | Uniek per tool+versie |
 | `Rating` | tool, user, score 1–5, comment | Eén per gebruiker per tool (DB-constraint) |
 | `Report` | tool, reporter, reason, details, status, handled_by/at, resolution_note | Eén open melding per gebruiker per tool |
@@ -80,6 +81,7 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | Wachttijd van 24 u voor nieuwe accounts om in te zenden; max. 3 geslaagde inzendingen per 24 u (mislukte formulierpogingen tellen niet), max. 5 open inzendingen | `views.submit_tool` |
 | Logging van uitgaande klikken met HMAC-gehasht IP; overzicht van uitschieters voor moderatoren | `OutboundClick`, `moderation/queue.html` |
 | Accounts beperken zonder ze te verwijderen (audit trail blijft) | `Profile.is_restricted` |
+| Dagelijkse broncontrole: verdwenen of vervangen repository (andere id onder dezelfde link, bait-and-switch) verbergt een community-tool tot herbeoordeling; eigendomsoverdracht en problemen bij gecureerde tools komen in de wachtrij; gearchiveerde projecten krijgen een waarschuwing; tijdelijke API-fouten veranderen niets | `catalog/sourcecheck.py`, `check_sources` |
 | Append-only audit trail van alle moderatieacties | `ModerationAction`, admin zonder wijzigrechten |
 | Honeypotveld tegen bots bij registratie | `SignupForm.website` |
 | Gepubliceerd inhoudsbeleid met geweigerde categorieën | `core/policy.py`, `/beleid/` |
@@ -97,8 +99,9 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
   wachttijden vertragen ze alleen.
 - **Dual use blijft bestaan.** Nmap of Metasploit zijn ook voor aanvallers nuttig. Het platform voegt
   weinig toe aan wat al publiek is, maar kan dat risico niet wegnemen.
-- **Moderatie is mensenwerk.** Trefwoordsignalering mist verhulde inzendingen; een repository kan
-  na goedkeuring veranderen (bait-and-switch). Periodieke herbeoordeling is nodig.
+- **Moderatie is mensenwerk.** Trefwoordsignalering mist verhulde inzendingen. De broncontrole ziet
+  verdwijnen, vervangen en eigendomsoverdracht, maar niet kwaadaardige commits door de echte
+  eigenaar of een gecompromitteerd account; daarvoor blijven meldingen en herbeoordeling nodig.
 - **Meldingen kunnen misbruikt worden** om community-tools te laten verbergen. Moderatoren moeten
   auto-hides snel herbeoordelen.
 - **IP-hashing is pseudonimisering, geen anonimisering** (AVG/GDPR blijft van toepassing). VPN's en
@@ -109,7 +112,7 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 ## 7. Roadmap
 
 1. ~~**Zoeken en ontdekken:** PostgreSQL full-text search en leerpaden per niveau en rol.~~ Gedaan: gewogen full-text search (Nederlandse stemming, prefix-matching, websearch-operatoren) en vijf leerpaden met voortgang. Vervolg: GIN-index via een gegenereerde `search_vector`-kolom zodra de catalogus groeit, en `pg_trgm` voor tikfouten.
-2. **Integriteit van bronnen:** periodieke job die repositories controleert (bestaat nog, archived, eigenaar gewijzigd, laatste release) en versies bijwerkt via de GitHub/GitLab-API; gewijzigde tools terug naar herbeoordeling.
+2. ~~**Integriteit van bronnen.**~~ Gedaan: `check_sources` (GitHub/GitLab) met baseline per repository, herbeoordelingswachtrij en releasesynchronisatie. Vervolg: andere codehosts (Codeberg, SourceForge), controle van homepage/docs-links, en signalering bij lange inactiviteit.
 3. **Moderatie volwassener maken:** reputatiescore (goedgekeurde inzendingen, terechte meldingen), trusted reviewers, bezwaarprocedure, notificaties naar moderatoren.
 4. **Accountbeveiliging:** optionele TOTP-2FA (verplicht voor moderatoren), wachtwoordherstel via e-mail, controle tegen gelekte wachtwoorden (k-anonimiteit, HIBP-API).
 5. **Privacy en compliance:** privacyverklaring, bewaartermijnen met automatische opschoning van klik- en IP-logs (bv. 90 dagen), verwerkingsregister, juridische review van voorwaarden en beleid.

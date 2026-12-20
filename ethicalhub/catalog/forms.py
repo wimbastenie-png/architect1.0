@@ -98,7 +98,7 @@ class RatingForm(forms.ModelForm):
 
 
 class ModerationForm(forms.Form):
-    action = forms.ChoiceField(choices=[("approve", "Goedkeuren"), ("reject", "Weigeren"), ("hide", "Verbergen"), ("restore", "Herstellen")])
+    action = forms.ChoiceField(choices=[("approve", "Goedkeuren"), ("reject", "Weigeren"), ("hide", "Verbergen"), ("restore", "Herstellen"), ("source_ok", "Bron akkoord")])
     note = forms.CharField(max_length=500, required=False)
 
 

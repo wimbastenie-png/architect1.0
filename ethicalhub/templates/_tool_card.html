@@ -2,7 +2,8 @@
   <h3><a href="{{ tool.get_absolute_url }}">{{ tool.name }}</a></h3>
   <p class="meta"><span class="badge">{{ tool.category.name }}</span> <span class="badge lvl-{{ tool.level }}">{{ tool.get_level_display }}</span>
   {% if tool.license and not tool.license.is_open_source %}<span class="badge muted">Geen open source</span>{% endif %}
-  {% if tool.is_curated %}<span class="badge ok">Gecureerd</span>{% endif %}</p>
+  {% if tool.is_curated %}<span class="badge ok">Gecureerd</span>{% endif %}
+  {% if tool.source_status == "archived" %}<span class="badge muted">Gearchiveerd</span>{% endif %}</p>
   <p>{{ tool.summary }}</p>
   {% if tool.num_ratings %}<p class="meta">★ {{ tool.avg_rating|floatformat:1 }} ({{ tool.num_ratings }})</p>{% endif %}
 </article>
