@@ -66,6 +66,20 @@ gecureerde tools en eigendomsoverdrachten komen alleen in de wachtrij ("Broncont
 
 Na het bijwerken: `python manage.py migrate`. Bestaande moderatoren moeten bij hun volgende bezoek 2FA instellen.
 
+## Privacy en bewaartermijnen
+
+- **Privacyverklaring** op `/privacy/`. De bewaartermijnen in de tabel komen rechtstreeks uit de code (`core/retention.py`), zodat tekst en praktijk niet uit elkaar kunnen lopen. Vul `CONTROLLER_NAME`, `CONTROLLER_ADDRESS` en `PRIVACY_CONTACT` in.
+- **Automatische opschoning** met `purge_data`: kliklog na 90 dagen weg, IP-hash bij akkoordverklaringen na 365 dagen gewist, oude berichten, gebruikte herstelcodes, onafgeronde 2FA-instellingen en verlopen sessies weg. Termijnen instelbaar via `RETENTION_*_DAYS`.
+
+  ```bash
+  python manage.py purge_data --dry-run   # tellen, niets wijzigen
+  ```
+
+  Plan het dagelijks in: `27 3 * * * cd /srv/ethicalhub && .venv/bin/python manage.py purge_data`.
+- **Mijn gegevens** (`/account/gegevens/`): download alle eigen gegevens als JSON, wijzig of verwijder je e-mailadres, en verwijder je account. Verwijderen anonimiseert het account: persoonlijke gegevens gaan weg, inzendingen, meldingen en de moderatielog blijven zonder naam bewaard als bewijs bij misbruik. Superusers kunnen zichzelf niet verwijderen.
+- **Documentatie:** `docs/VERWERKINGSREGISTER.md` (AVG art. 30, concept) en `docs/JURIDISCHE-REVIEW.md` (vragen voor de jurist).
+- Bewaar ook de **serverlogs** (gunicorn, reverse proxy) niet langer dan 30 dagen; dat stel je in bij de hosting.
+
 ## Tests
 
 ```bash
@@ -81,14 +95,15 @@ DJANGO_DEBUG=1 POSTGRES_DB=ethicalhub POSTGRES_USER=... POSTGRES_PASSWORD=... py
 3. `python manage.py migrate && python manage.py collectstatic --noinput && python manage.py seed_catalog`
 4. `gunicorn config.wsgi --workers 3 --bind 127.0.0.1:8000` achter een reverse proxy met TLS (Caddy/nginx).
 5. `python manage.py check --deploy` moet schoon zijn (op de HSTS-preload-waarschuwing na).
+6. Plan `check_sources`, `notify_moderators` en `purge_data` dagelijks in.
 
 ## Structuur
 
 ```
 ethicalhub/
 ├── config/            settings (security, rate limits, policy), urls, wsgi
-├── core/              security headers, rate limiter, IP-hashing, inhoudsbeleid, statische pagina's
-├── accounts/          registratie met akkoordverklaring, login (rate limited), terms_required
+├── core/              security headers, rate limiter, IP-hashing, inhoudsbeleid, bewaartermijnen, statische pagina's
+├── accounts/          registratie met akkoordverklaring, login, 2FA, wachtwoordherstel, export en verwijdering
 ├── catalog/           modellen, zoeken, screening, services (inzending/melding/moderatie), views, seed
 ├── learning/          leerpaden per rol/niveau, stappen, voortgang, seed
 ├── moderation/        reputatie, reviewer-aanbevelingen, bezwaren, berichten, moderatorendigest

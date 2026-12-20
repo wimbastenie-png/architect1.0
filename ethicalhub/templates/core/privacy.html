@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% block title %}Privacyverklaring{% endblock %}
+{% block content %}
+<article class="prose">
+<h1>Privacyverklaring</h1>
+<p class="warn"><strong>Concept.</strong> Deze verklaring moet vóór livegang door een jurist of functionaris voor gegevensbescherming worden nagekeken en aangevuld met de gegevens van de verwerkingsverantwoordelijke en de gebruikte hostingpartijen.</p>
+<p class="help">Laatst bijgewerkt: {{ privacy_updated }}</p>
+
+<h2>1. Wie is verantwoordelijk?</h2>
+<p>{% if controller_name %}{{ controller_name }}{% if controller_address %}, {{ controller_address }}{% endif %}{% else %}<em>[In te vullen: naam, adres en ondernemingsnummer van de verwerkingsverantwoordelijke]</em>{% endif %} is verantwoordelijk voor de verwerking van persoonsgegevens op {{ SITE_NAME }}. Vragen over privacy: {{ PRIVACY_CONTACT }}.</p>
+
+<h2>2. Welke gegevens, waarvoor en op welke grond</h2>
+<table class="table">
+<thead><tr><th>Gegevens</th><th>Doel</th><th>Rechtsgrond (AVG art. 6)</th></tr></thead>
+<tbody>
+<tr><td>Gebruikersnaam, wachtwoord (alleen als Argon2-hash), optioneel e-mailadres</td><td>Account aanbieden, inloggen, wachtwoordherstel</td><td>Overeenkomst (6.1.b)</td></tr>
+<tr><td>Tweestapsverificatie: geheime sleutel, herstelcodes (als hash)</td><td>Beveiliging van je account</td><td>Overeenkomst (6.1.b); voor moderatoren gerechtvaardigd belang (6.1.f)</td></tr>
+<tr><td>Akkoordverklaringen met datum, versie en IP-hash</td><td>Aantonen waarmee je akkoord ging</td><td>Gerechtvaardigd belang (6.1.f)</td></tr>
+<tr><td>Inzendingen, beoordelingen, meldingen, bezwaren, reviewer-aanbevelingen, reputatiescore</td><td>De catalogus en de moderatie laten werken</td><td>Overeenkomst (6.1.b) en gerechtvaardigd belang (6.1.f)</td></tr>
+<tr><td>Kliklog naar externe bronnen: tool, tijdstip, IP-hash, browserversie, account</td><td>Misbruik en geautomatiseerd verkeer opsporen</td><td>Gerechtvaardigd belang (6.1.f)</td></tr>
+<tr><td>Voortgang in leerpaden, berichten op het platform</td><td>Functies die je zelf gebruikt</td><td>Overeenkomst (6.1.b)</td></tr>
+<tr><td>Moderatielog (wie besliste wat en waarom)</td><td>Verantwoording en controle op moderatie</td><td>Gerechtvaardigd belang (6.1.f)</td></tr>
+</tbody></table>
+<p>Ons gerechtvaardigd belang is een veilig platform dat niet misbruikt wordt om schadelijke software te verspreiden. Je kunt daartegen bezwaar maken (zie punt 6).</p>
+<p><strong>IP-adressen</strong> slaan we nooit leesbaar op, alleen als sleutel-gebaseerde hash (HMAC). Dat is pseudonimisering: de hash blijft een persoonsgegeven, maar is zonder de geheime sleutel niet terug te rekenen. Voor tijdelijke snelheidslimieten wordt die hash ook kort (minuten tot een dag) in het werkgeheugen gebruikt.</p>
+<p>We vragen <strong>geen identiteitsbewijs</strong>, geen echte naam en geen geboortedatum. Bij registratie verklaar je wel dat je 16 jaar of ouder bent.</p>
+
+<h2>3. Hoe lang we gegevens bewaren</h2>
+<p>Deze termijnen worden dagelijks automatisch toegepast.</p>
+<table class="table">
+<thead><tr><th>Gegevens</th><th>Termijn</th><th>Daarna</th></tr></thead>
+<tbody>
+{% for rule in retention_rules %}<tr><td>{{ rule.data }}</td><td>{{ rule.days }} dag{{ rule.days|pluralize:"en" }}</td><td>{{ rule.effect }}</td></tr>{% endfor %}
+<tr><td>Sessie (inlogstatus)</td><td>maximaal {{ session_days }} dagen</td><td>verwijderd</td></tr>
+<tr><td>Account, inzendingen, beoordelingen, meldingen, bezwaren</td><td>zolang je account bestaat</td><td>zie punt 5</td></tr>
+<tr><td>Moderatielog</td><td>zolang de betrokken tool in de catalogus staat</td><td>verwijderd met de tool</td></tr>
+</tbody></table>
+<p>Serverlogs van de hostingomgeving bewaren we maximaal 30 dagen, tenzij ze nodig zijn voor een lopend onderzoek naar een beveiligingsincident.</p>
+
+<h2>4. Met wie we gegevens delen</h2>
+<ul>
+  <li><strong>Hosting- en e-mailproviders</strong> die als verwerker voor ons werken, op basis van een verwerkersovereenkomst. <em>[In te vullen: namen en vestigingsland.]</em></li>
+  <li><strong>Have I Been Pwned</strong> (controle op gelekte wachtwoorden): alleen de eerste 5 tekens van de SHA-1-hash van je wachtwoord. Je wachtwoord, gebruikersnaam en IP-adres worden niet doorgegeven.</li>
+  <li><strong>GitHub en GitLab</strong>: we vragen daar periodiek publieke informatie over repositories op. Daarbij worden geen gegevens over jou verstuurd.</li>
+  <li><strong>Bevoegde autoriteiten</strong>, alleen als de wet ons daartoe verplicht (6.1.c).</li>
+</ul>
+<p>We verkopen geen gegevens, tonen geen advertenties en gebruiken geen trackers of analysediensten van derden. Klik je door naar een externe bron, dan verlaat je {{ SITE_NAME }}. We sturen daarbij geen referrer mee. Op die website geldt het privacybeleid van die partij.</p>
+
+<h2>5. Je account verwijderen</h2>
+<p>Je kunt je account zelf verwijderen via <a href="{% url 'accounts:my_data' %}">Mijn gegevens</a>. We wissen dan direct je gebruikersnaam, e-mailadres, wachtwoord, 2FA-gegevens, berichten, leervoortgang en beoordelingen, en we ontkoppelen je kliklog. Inzendingen, meldingen, bezwaren en de moderatielog blijven bestaan, maar zonder je naam: ze zijn nodig als bewijs bij misbruik en om de catalogus betrouwbaar te houden (AVG art. 17.3.e).</p>
+
+<h2>6. Je rechten</h2>
+<ul>
+  <li><strong>Inzage en overdraagbaarheid:</strong> download al je gegevens als JSON-bestand via <a href="{% url 'accounts:my_data' %}">Mijn gegevens</a>.</li>
+  <li><strong>Rectificatie:</strong> je e-mailadres pas je zelf aan. Voor andere correcties kun je ons contacteren.</li>
+  <li><strong>Wissing:</strong> zie punt 5.</li>
+  <li><strong>Beperking en bezwaar:</strong> neem contact op via {{ PRIVACY_CONTACT }}. We antwoorden binnen een maand.</li>
+  <li><strong>Klacht:</strong> je kunt een klacht indienen bij de gegevensbeschermingsautoriteit in je land, bijvoorbeeld de Gegevensbeschermingsautoriteit (België) of de Autoriteit Persoonsgegevens (Nederland).</li>
+</ul>
+<p>Er vindt geen geautomatiseerde besluitvorming met rechtsgevolgen plaats. Automatische signalen (trefwoorden, meldingen, broncontrole) leiden hooguit tot tijdelijk verbergen. Een moderator neemt altijd de definitieve beslissing, en je kunt bezwaar maken.</p>
+
+<h2>7. Cookies</h2>
+<p>We gebruiken alleen strikt noodzakelijke cookies: <code>sessionid</code> (inlogstatus, maximaal {{ session_days }} dagen) en <code>csrftoken</code> (bescherming van formulieren). Daarvoor is geen toestemming nodig. We gebruiken geen analytische of advertentiecookies.</p>
+
+<h2>8. Beveiliging</h2>
+<p>Verbindingen zijn versleuteld (HTTPS met HSTS). Wachtwoorden worden gehasht met Argon2id, IP-adressen worden gepseudonimiseerd en tweestapsverificatie is verplicht voor moderatoren. De toegang tot gegevens is beperkt tot beheerders. Bij een datalek dat risico's voor je inhoudt, verwittigen we de toezichthouder en, waar nodig, jou.</p>
+
+<h2>9. Wijzigingen</h2>
+<p>Bij belangrijke wijzigingen passen we de datum bovenaan aan en melden we dat op het platform.</p>
+</article>
+{% endblock %}

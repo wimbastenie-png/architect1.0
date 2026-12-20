@@ -31,6 +31,9 @@ class SignupForm(UserCreationForm):
 
     def clean_username(self):
         username = self.cleaned_data["username"]
+        # Reserved for anonymised accounts (accounts/data.py).
+        if username.lower().startswith("verwijderd-"):
+            raise forms.ValidationError("Deze gebruikersnaam is niet toegestaan.")
         if User.objects.filter(username__iexact=username).exists():
             raise forms.ValidationError("Deze gebruikersnaam is al in gebruik.")
         return username

@@ -6,6 +6,7 @@ from learning.models import LearningPath
 from moderation.reputation import WEIGHTS
 
 from .policy import REFUSED_CATEGORIES
+from .retention import RULES
 
 
 def home(request):
@@ -24,6 +25,16 @@ def policy(request):
         "refused": REFUSED_CATEGORIES, "weights": WEIGHTS,
         "trusted_reputation": settings.TRUSTED_REPUTATION, "trusted_days": settings.TRUSTED_MIN_ACCOUNT_DAYS,
         "low_reputation": settings.LOW_REPUTATION_THRESHOLD,
+    })
+
+
+def privacy(request):
+    return render(request, "core/privacy.html", {
+        "retention_rules": RULES,
+        "controller_name": settings.CONTROLLER_NAME,
+        "controller_address": settings.CONTROLLER_ADDRESS,
+        "privacy_updated": settings.PRIVACY_UPDATED,
+        "session_days": settings.SESSION_COOKIE_AGE // 86400,
     })
 
 

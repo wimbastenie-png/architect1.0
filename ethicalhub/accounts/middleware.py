@@ -9,7 +9,7 @@ from . import twofactor
 
 EXEMPT_VIEWS = {
     "accounts:2fa_setup", "accounts:2fa_verify", "accounts:logout", "accounts:login",
-    "core:terms", "core:policy",
+    "core:terms", "core:policy", "core:privacy",
 }
 
 
