@@ -7,4 +7,4 @@ gunicorn>=22.0
 psycopg[binary]>=3.1
 redis>=5.0
 # Optional error monitoring (only used when SENTRY_DSN is set):
-sentry-sdk>=3.0,<4  # settings use the 3.x data_collection option
+sentry-sdk>=3.1.0,<4  # settings use the 3.x data_collection option
