@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Registreren{% endblock %}
 {% block content %}
 <h1>Account aanmaken</h1>
-<p>Geen identiteitsverificatie nodig, wel een akkoord met de <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">gebruiksvoorwaarden</a> en het <a href="{% url 'core:policy' %}" target="_blank" rel="noopener">inhoudsbeleid</a>. Je akkoord wordt met datum en versie ({{ TERMS_VERSION }}) vastgelegd.</p>
+<p>Geen identiteitsverificatie nodig, wel een akkoord met de <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">gebruiksvoorwaarden</a> en het <a href="{% url 'core:policy' %}" target="_blank" rel="noopener">inhoudsbeleid</a>. Je akkoord wordt met datum en versie ({{ TERMS_VERSION }}) vastgelegd. Hoe we met je gegevens omgaan, lees je in de <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">privacyverklaring</a>.</p>
 <form method="post" class="form" novalidate>{% csrf_token %}
   {% include "_form.html" %}
   <button class="btn">Account aanmaken</button>

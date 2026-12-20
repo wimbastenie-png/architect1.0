@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Mijn gegevens{% endblock %}
+{% block content %}
+<h1>Mijn gegevens</h1>
+<p>Wat we over je bewaren en hoe lang, staat in de <a href="{% url 'core:privacy' %}">privacyverklaring</a>.</p>
+
+<section class="box">
+  <h2>Gegevens downloaden</h2>
+  <p>Een JSON-bestand met je account, akkoordverklaringen, inzendingen, beoordelingen, meldingen, bezwaren, berichten, leervoortgang en kliklog. Wachtwoord- en 2FA-geheimen staan er niet in.</p>
+  <form method="post" action="{% url 'accounts:export' %}">{% csrf_token %}<button class="btn secondary">Download mijn gegevens</button></form>
+</section>
+
+<section class="box">
+  <h2>E-mailadres</h2>
+  <p>Huidig: {% if user.email %}<strong>{{ user.email }}</strong>{% else %}geen{% endif %}.</p>
+  <form method="post" action="{% url 'accounts:change_email' %}" class="form" novalidate>{% csrf_token %}
+    {% with form=email_form %}{% include "_form.html" %}{% endwith %}
+    <button class="btn secondary">Opslaan</button>
+  </form>
+</section>
+
+<section class="box flagged">
+  <h2>Account verwijderen</h2>
+  {% if is_superuser %}
+    <p>Een superuser kan zichzelf niet verwijderen. Laat een andere beheerder dit doen.</p>
+  {% else %}
+    <p>We wissen meteen je gebruikersnaam, e-mailadres, wachtwoord, 2FA, berichten, leervoortgang en beoordelingen. Inzendingen, meldingen, bezwaren en de moderatielog blijven bestaan zonder je naam, omdat ze nodig zijn als bewijs bij misbruik. Dit kan niet ongedaan worden gemaakt.</p>
+    <form method="post" action="{% url 'accounts:delete_account' %}" class="form" novalidate>{% csrf_token %}
+      {% with form=delete_form %}{% include "_form.html" %}{% endwith %}
+      <button class="btn danger">Account definitief verwijderen</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

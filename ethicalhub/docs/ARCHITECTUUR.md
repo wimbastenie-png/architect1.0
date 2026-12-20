@@ -95,6 +95,7 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | Berichten aan gebruikers bij beslissingen (met reden); e-maildigest aan moderatoren bij open werk | `moderation/services.notify`, `notify_moderators` |
 | TOTP-2FA (optioneel voor iedereen, verplicht voor moderatoren/staff), login in twee stappen met rate limit, max. 5 pogingen en geen hergebruik van codes; admin-login omgeleid | `accounts/twofactor.py`, `accounts/middleware.py` |
 | Wachtwoordherstel (1 uur geldig, rate limited, geen automatische login zodat 2FA blijft gelden) en weigering van gelekte wachtwoorden (HIBP k-anonimiteit) | `accounts/security_views.py`, `accounts/validators.py` |
+| Bewaartermijnen met dagelijkse opschoning (kliklog 90 d, IP-hash bij akkoord 365 d), zelf gegevens downloaden en account verwijderen (anonimisering) | `core/retention.py`, `purge_data`, `accounts/data.py` |
 | Append-only audit trail van alle moderatieacties | `ModerationAction`, admin zonder wijzigrechten |
 | Honeypotveld tegen bots bij registratie | `SignupForm.website` |
 | Gepubliceerd inhoudsbeleid met geweigerde categorieën | `core/policy.py`, `/beleid/` |
@@ -118,6 +119,7 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 - **Meldingen kunnen misbruikt worden** om community-tools te laten verbergen. Moderatoren moeten
   auto-hides snel herbeoordelen.
 - **2FA-geheimen staan onversleuteld in de database** (zoals bij de meeste Django-oplossingen): wie de database leest, kan codes genereren. Beperk databasetoegang en versleutel back-ups.
+- **Accountverwijdering anonimiseert, maar wist niet alles:** inzendingen, meldingen en de moderatielog blijven bestaan zonder naam. Vrije tekst die de gebruiker zelf schreef (bv. in een melding) kan nog naar die persoon verwijzen.
 - **IP-hashing is pseudonimisering, geen anonimisering** (AVG/GDPR blijft van toepassing). VPN's en
   Tor omzeilen IP-limieten.
 - **Juridisch:** aansprakelijkheid en de reikwijdte van strafbepalingen rond "hulpmiddelen" voor
@@ -129,5 +131,5 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 2. ~~**Integriteit van bronnen.**~~ Gedaan: `check_sources` (GitHub/GitLab) met baseline per repository, herbeoordelingswachtrij en releasesynchronisatie. Vervolg: andere codehosts (Codeberg, SourceForge), controle van homepage/docs-links, en signalering bij lange inactiviteit.
 3. ~~**Moderatie volwassener maken.**~~ Gedaan: reputatie met tiers, reviewer-aanbevelingen, bezwaarprocedure, berichten en moderatorendigest. Vervolg: e-mailnotificaties voor gebruikers (opt-in), statistieken per moderator, en een tijdslimiet (SLA) op de wachtrij.
 4. ~~**Accountbeveiliging.**~~ Gedaan: TOTP-2FA met herstelcodes (verplicht voor moderatoren en staff), wachtwoordherstel en -wijziging, controle op gelekte wachtwoorden. Vervolg: passkeys/WebAuthn, versleutelde opslag van TOTP-geheimen, en een overzicht van actieve sessies met "overal uitloggen".
-5. **Privacy en compliance:** privacyverklaring, bewaartermijnen met automatische opschoning van klik- en IP-logs (bv. 90 dagen), verwerkingsregister, juridische review van voorwaarden en beleid.
+5. ~~**Privacy en compliance.**~~ Gedaan: privacyverklaring met bewaartermijnen uit de code, dagelijkse opschoning (`purge_data`), export en verwijdering van het eigen account, verwerkingsregister en checklist voor de juridische review. Vervolg: de juridische review zelf (niet te automatiseren), e-mailbevestiging bij wijziging van e-mailadres, en anonimisering van langdurig inactieve accounts.
 6. **Productie en monitoring:** Docker-image, CI met tests en `check --deploy`, dependency-scanning, foutmonitoring, back-ups, WAF/bot-bescherming voor de publieke pagina's.

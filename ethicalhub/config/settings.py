@@ -216,6 +216,8 @@ RATE_LIMITS = {
     "appeal": (3, 24 * 60 * 60),
     "2fa": (10, 15 * 60),
     "password_reset": (5, 60 * 60),
+    "export": (5, 60 * 60),
+    "account": (10, 60 * 60),  # E-mail change and account deletion attempts.
 }
 
 # E-mail (moderator digest). Console backend in development.
@@ -230,6 +232,23 @@ else:
     EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "EthicalHub <noreply@example.org>")
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+# --- Privacy (AVG/GDPR) --------------------------------------------------------
+# Shown in the privacy statement; fill in before going live.
+CONTROLLER_NAME = os.environ.get("CONTROLLER_NAME", "")
+CONTROLLER_ADDRESS = os.environ.get("CONTROLLER_ADDRESS", "")
+PRIVACY_CONTACT = os.environ.get("PRIVACY_CONTACT", ABUSE_CONTACT)
+PRIVACY_UPDATED = os.environ.get("PRIVACY_UPDATED", "2026-12-20")
+# Retention in days, enforced by `python manage.py purge_data` (run daily). See core/retention.py.
+RETENTION_DAYS = {
+    "outbound_clicks": int(os.environ.get("RETENTION_CLICKS_DAYS", "90")),
+    "terms_ip_hash": int(os.environ.get("RETENTION_TERMS_IP_DAYS", "365")),
+    "read_notifications": int(os.environ.get("RETENTION_READ_NOTIFICATIONS_DAYS", "180")),
+    "unread_notifications": int(os.environ.get("RETENTION_UNREAD_NOTIFICATIONS_DAYS", "365")),
+    "used_recovery_codes": int(os.environ.get("RETENTION_USED_RECOVERY_CODES_DAYS", "30")),
+    "unconfirmed_2fa": int(os.environ.get("RETENTION_UNCONFIRMED_2FA_DAYS", "1")),
+    "digest_logs": int(os.environ.get("RETENTION_DIGEST_LOGS_DAYS", "90")),
+}
 
 LOGGING = {
     "version": 1,
