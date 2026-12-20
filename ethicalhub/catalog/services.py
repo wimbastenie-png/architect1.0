@@ -57,8 +57,11 @@ def create_submission(*, user, data: dict, tag_names: list[str]) -> Tool:
 @transaction.atomic
 def create_report(*, tool: Tool, reporter, reason: str, details: str) -> Report:
     report = Report.objects.create(tool=tool, reporter=reporter, reason=reason, details=details)
+    # Only established, unrestricted accounts count: throwaway accounts cannot hide a tool on their own.
+    min_joined = timezone.now() - timezone.timedelta(hours=settings.REPORT_MIN_ACCOUNT_AGE_HOURS)
     severe_reporters = (
-        Report.objects.filter(tool=tool, status=Report.Status.OPEN, reason__in=Report.SEVERE_REASONS)
+        Report.objects.filter(tool=tool, status=Report.Status.OPEN, reason__in=Report.SEVERE_REASONS,
+                              reporter__date_joined__lte=min_joined, reporter__profile__is_restricted=False)
         .values("reporter").distinct().count()
     )
     if severe_reporters >= settings.REPORT_AUTO_HIDE_THRESHOLD and not tool.is_hidden:

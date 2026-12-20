@@ -152,6 +152,23 @@ class SubmissionTests(BaseTest):
         self.assertContains(r, "niet rechtstreeks naar een bestand")
         self.assertFalse(Tool.objects.filter(name="SuperRecon").exists())
 
+    def test_failed_attempts_do_not_use_daily_quota(self):
+        self.client.force_login(make_user("typo"))
+        data = {**SUBMISSION, "category": Tool.objects.get(slug="amass").category_id}
+        for _ in range(4):  # Invalid attempts (missing summary) must not lock the user out.
+            self.client.post(reverse("catalog:submit"), {**data, "summary": ""})
+        self.client.post(reverse("catalog:submit"), data)
+        self.assertTrue(Tool.objects.filter(name="SuperRecon").exists())
+
+    @override_settings(SUBMISSIONS_PER_DAY=1)
+    def test_daily_submission_cap(self):
+        self.client.force_login(make_user("busy"))
+        data = {**SUBMISSION, "category": Tool.objects.get(slug="amass").category_id}
+        self.client.post(reverse("catalog:submit"), data)
+        r = self.client.post(reverse("catalog:submit"), {**data, "name": "Other", "source_url": "https://github.com/example/other"})
+        self.assertRedirects(r, reverse("accounts:dashboard"))
+        self.assertFalse(Tool.objects.filter(name="Other").exists())
+
     @override_settings(SUBMIT_MIN_ACCOUNT_AGE_HOURS=24)
     def test_new_accounts_must_wait(self):
         self.client.force_login(make_user("newbie"))
@@ -195,6 +212,16 @@ class ReportTests(BaseTest):
         tool.refresh_from_db()
         self.assertTrue(tool.is_hidden)
         self.assertEqual(self.client.get(tool.get_absolute_url()).status_code, 404)
+
+    @override_settings(REPORT_MIN_ACCOUNT_AGE_HOURS=72)
+    def test_new_accounts_cannot_trigger_auto_hide(self):
+        tool = self._community_tool()
+        for i in range(3):
+            self.client.force_login(make_user(f"fresh{i}"))
+            self.client.post(reverse("catalog:report", args=[tool.slug]), {"reason": "malware", "details": "Brigading door wegwerpaccounts."})
+        tool.refresh_from_db()
+        self.assertFalse(tool.is_hidden)
+        self.assertEqual(Report.objects.filter(tool=tool).count(), 3)  # Reports still reach moderators.
 
     def test_curated_tools_escalate_instead_of_hide(self):
         tool = Tool.objects.get(slug="nmap")

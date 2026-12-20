@@ -70,9 +70,9 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | URL-validatie: alleen https, erkende codehosts, geen IP's, `.onion`, paste-sites, filehosts of directe binaries | `catalog/screening.py`, `core/policy.py` |
 | Automatische signalering van risicotermen (ransomware, stealer, crypter, CVE zonder patchcontext, …) → bovenaan de wachtrij, niet automatisch geweigerd | `screening.flag_reasons` |
 | Gevoelige categorie vereist disclosure-context | `ToolSubmissionForm.clean` |
-| Meldfunctie; community-tool wordt automatisch verborgen bij ≥3 ernstige meldingen van verschillende accounts; gecureerde tools worden geëscaleerd in plaats van verborgen (tegen brigading) | `services.create_report` |
+| Meldfunctie; community-tool wordt automatisch verborgen bij ≥3 ernstige meldingen van verschillende accounts die minstens 72 u oud en niet beperkt zijn (wegwerpaccounts tellen niet mee, hun meldingen komen wel in de wachtrij); gecureerde tools worden geëscaleerd in plaats van verborgen (tegen brigading) | `services.create_report` |
 | Rate limiting per gebruiker of gehasht IP (login, registratie, inzenden, melden, beoordelen, zoeken, uitgaande klikken) | `core/ratelimit.py`, `RATE_LIMITS` |
-| Wachttijd van 24 u voor nieuwe accounts om in te zenden; max. 5 open inzendingen | `views.submit_tool` |
+| Wachttijd van 24 u voor nieuwe accounts om in te zenden; max. 3 geslaagde inzendingen per 24 u (mislukte formulierpogingen tellen niet), max. 5 open inzendingen | `views.submit_tool` |
 | Logging van uitgaande klikken met HMAC-gehasht IP; overzicht van uitschieters voor moderatoren | `OutboundClick`, `moderation/queue.html` |
 | Accounts beperken zonder ze te verwijderen (audit trail blijft) | `Profile.is_restricted` |
 | Append-only audit trail van alle moderatieacties | `ModerationAction`, admin zonder wijzigrechten |

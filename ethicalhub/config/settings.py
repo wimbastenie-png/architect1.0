@@ -173,8 +173,12 @@ SITE_NAME = "EthicalHub"
 
 # Accounts younger than this cannot submit tools (slows down throwaway accounts).
 SUBMIT_MIN_ACCOUNT_AGE_HOURS = int(os.environ.get("SUBMIT_MIN_ACCOUNT_AGE_HOURS", "0" if DEBUG else "24"))
+# Successful submissions per user per 24 hours (failed form attempts do not count).
+SUBMISSIONS_PER_DAY = int(os.environ.get("SUBMISSIONS_PER_DAY", "3"))
 # Number of distinct reporters with a severe reason that hides a tool pending review.
 REPORT_AUTO_HIDE_THRESHOLD = int(os.environ.get("REPORT_AUTO_HIDE_THRESHOLD", "3"))
+# Only reports from accounts at least this old count towards auto-hide (anti-brigading).
+REPORT_MIN_ACCOUNT_AGE_HOURS = int(os.environ.get("REPORT_MIN_ACCOUNT_AGE_HOURS", "0" if DEBUG else "72"))
 # Pepper for hashing IP addresses in logs (never store raw IPs).
 IP_HASH_SALT = os.environ.get("IP_HASH_SALT", SECRET_KEY)
 # Number of reverse proxies in front of the app whose X-Forwarded-For you trust.
@@ -184,7 +188,7 @@ TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "0"))
 RATE_LIMITS = {
     "login": (10, 15 * 60),
     "signup": (5, 60 * 60),
-    "submit": (3, 24 * 60 * 60),
+    "submit": (30, 24 * 60 * 60),  # Form attempts; successful ones are capped by SUBMISSIONS_PER_DAY.
     "report": (10, 24 * 60 * 60),
     "rate": (30, 60 * 60),
     "outbound": (60, 60 * 60),

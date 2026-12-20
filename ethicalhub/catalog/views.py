@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.db.models import Count, F, Q
+from django.db.models import Avg, Count, F, Q
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -69,8 +69,7 @@ def _get_tool_for_viewer(request, slug):
 def tool_detail(request, slug):
     tool = _get_tool_for_viewer(request, slug)
     ratings = tool.ratings.select_related("user")
-    stats = ratings.aggregate(n=Count("id"))
-    avg = sum(r.score for r in ratings) / stats["n"] if stats["n"] else None
+    stats = ratings.aggregate(n=Count("id"), avg=Avg("score"))
     own_rating = None
     if request.user.is_authenticated:
         own_rating = ratings.filter(user=request.user).first()
@@ -78,7 +77,7 @@ def tool_detail(request, slug):
         "tool": tool,
         "versions": tool.versions.all()[:5],
         "ratings": ratings[:20],
-        "avg_rating": avg,
+        "avg_rating": stats["avg"],
         "num_ratings": stats["n"],
         "rating_form": RatingForm(instance=own_rating),
         "report_form": ReportForm(),
@@ -123,9 +122,12 @@ def submit_tool(request):
     if profile.account_age_hours() < min_age:
         messages.warning(request, f"Nieuwe accounts kunnen pas na {min_age} uur tools inzenden. Melden en beoordelen kan wel.")
         return redirect("accounts:dashboard")
-    pending = Tool.objects.filter(submitted_by=request.user, status=Tool.Status.PENDING).count()
-    if pending >= 5:
+    own = Tool.objects.filter(submitted_by=request.user)
+    if own.filter(status=Tool.Status.PENDING).count() >= 5:
         messages.warning(request, "Je hebt al 5 inzendingen in moderatie. Wacht tot die beoordeeld zijn.")
+        return redirect("accounts:dashboard")
+    if own.filter(created_at__gte=timezone.now() - timedelta(hours=24)).count() >= settings.SUBMISSIONS_PER_DAY:
+        messages.warning(request, f"Je kunt maximaal {settings.SUBMISSIONS_PER_DAY} tools per 24 uur inzenden.")
         return redirect("accounts:dashboard")
     form = ToolSubmissionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
