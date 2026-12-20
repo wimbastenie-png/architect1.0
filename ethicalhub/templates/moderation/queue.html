@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Moderatie{% endblock %}
+{% block content %}
+<h1>Moderatiewachtrij</h1>
+<h2>Inzendingen ({{ pending|length }})</h2>
+{% for t in pending %}
+<div class="box{% if t.flag_reasons %} flagged{% endif %}">
+  <h3><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> <small>{{ t.category }} · door {{ t.submitted_by|default:"?" }} · {{ t.created_at|date:"d-m-Y H:i" }}</small></h3>
+  {% if t.flag_reasons %}<p class="error">Signalen: {{ t.flag_reasons|linebreaksbr }}</p>{% endif %}
+  <p>{{ t.summary }}</p>
+  <p>Bron: <code>{{ t.source_url }}</code></p>
+  {% if t.disclosure_context %}<p>Disclosure: {{ t.disclosure_context }}</p>{% endif %}
+  <form method="post" action="{% url 'catalog:moderate_tool' t.slug %}" class="inline-form">{% csrf_token %}
+    <input name="note" maxlength="500" placeholder="Notitie (verplicht bij weigeren aanbevolen)">
+    <button class="btn" name="action" value="approve">Goedkeuren</button>
+    <button class="btn danger" name="action" value="reject">Weigeren</button>
+  </form>
+</div>
+{% empty %}<p>Geen inzendingen in de wachtrij.</p>{% endfor %}
+
+<h2>Open meldingen ({{ open_reports|length }})</h2>
+{% for r in open_reports %}
+<div class="box{% if r.is_severe %} flagged{% endif %}">
+  <p><a href="{{ r.tool.get_absolute_url }}">{{ r.tool.name }}</a> – <strong>{{ r.get_reason_display }}</strong> door {{ r.reporter }} ({{ r.created_at|date:"d-m-Y H:i" }}){% if r.tool.is_hidden %} · <em>tool verborgen</em>{% endif %}</p>
+  <p>{{ r.details|linebreaksbr }}</p>
+  <form method="post" action="{% url 'catalog:handle_report' r.pk %}" class="inline-form">{% csrf_token %}
+    <input name="note" maxlength="500" placeholder="Notitie">
+    <button class="btn" name="decision" value="resolve">Opgelost</button>
+    <button class="btn secondary" name="decision" value="dismiss">Afwijzen</button>
+  </form>
+  <form method="post" action="{% url 'catalog:moderate_tool' r.tool.slug %}" class="inline-form">{% csrf_token %}
+    <input type="hidden" name="note" value="Na melding #{{ r.pk }}">
+    {% if r.tool.is_hidden %}<button class="btn secondary" name="action" value="restore">Tool herstellen</button>{% else %}<button class="btn danger" name="action" value="hide">Tool verbergen</button>{% endif %}
+  </form>
+</div>
+{% empty %}<p>Geen open meldingen.</p>{% endfor %}
+
+<h2>Verborgen tools</h2>
+{% for t in hidden %}<p><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> – {{ t.hidden_reason }}</p>{% empty %}<p>Geen.</p>{% endfor %}
+
+<h2>Uitgaande klikken per gehasht IP (24 u)</h2>
+<p class="help">Uitschieters kunnen op scraping of geautomatiseerd misbruik wijzen.</p>
+<table class="table"><thead><tr><th>IP-hash</th><th>Klikken</th></tr></thead><tbody>
+{% for row in top_clicks %}<tr><td><code>{{ row.ip_hash|truncatechars:14 }}</code></td><td>{{ row.n }}</td></tr>{% empty %}<tr><td colspan="2">Geen data.</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>Recente acties (audit trail)</h2>
+<table class="table"><thead><tr><th>Wanneer</th><th>Actie</th><th>Tool</th><th>Door</th><th>Notitie</th></tr></thead><tbody>
+{% for a in recent_actions %}<tr><td>{{ a.created_at|date:"d-m H:i" }}</td><td>{{ a.get_action_display }}</td><td>{{ a.tool.name }}</td><td>{{ a.actor|default:"systeem" }}</td><td>{{ a.note }}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Voorwaarden accepteren{% endblock %}
+{% block content %}
+<h1>Gebruiksvoorwaarden (versie {{ TERMS_VERSION }})</h1>
+<p>Lees de <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">gebruiksvoorwaarden</a> en het <a href="{% url 'core:policy' %}" target="_blank" rel="noopener">inhoudsbeleid</a>. Zonder akkoord met de huidige versie kun je niet inzenden, melden of beoordelen.</p>
+<form method="post" class="form">{% csrf_token %}
+  {% include "_form.html" %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn">Akkoord</button>
+</form>
+{% endblock %}

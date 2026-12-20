@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %} · {{ SITE_NAME }}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<a class="skip" href="#main">Naar inhoud</a>
+<header class="topbar">
+  <a class="brand" href="{% url 'core:home' %}">{{ SITE_NAME }}</a>
+  <nav>
+    <a href="{% url 'catalog:tool_list' %}">Catalogus</a>
+    <a href="{% url 'catalog:submit' %}">Tool inzenden</a>
+    <a href="{% url 'core:policy' %}">Beleid</a>
+    {% if perms.catalog.moderate_tool %}<a href="{% url 'catalog:moderation_queue' %}">Moderatie</a>{% endif %}
+    {% if user.is_authenticated %}
+      <a href="{% url 'accounts:dashboard' %}">{{ user.username }}</a>
+      <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}<button class="linklike">Uitloggen</button></form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Inloggen</a>
+      <a class="btn small" href="{% url 'accounts:signup' %}">Registreren</a>
+    {% endif %}
+  </nav>
+</header>
+<div class="notice">Alleen voor legitiem beveiligingsonderzoek: test uitsluitend systemen waarvoor je toestemming hebt. <a href="{% url 'core:terms' %}">Voorwaarden</a></div>
+<main id="main">
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="msg {{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <span>{{ SITE_NAME }} indexeert officiële bronnen en host zelf geen software.</span>
+  <a href="{% url 'core:terms' %}">Gebruiksvoorwaarden</a> · <a href="{% url 'core:policy' %}">Inhoudsbeleid</a> · Misbruik melden: {{ ABUSE_CONTACT }}
+</footer>
+</body>
+</html>

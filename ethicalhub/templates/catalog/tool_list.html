@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Catalogus{% endblock %}
+{% block content %}
+<h1>Catalogus</h1>
+<form method="get" class="filters" role="search">
+  {{ form.q.label_tag }} {{ form.q }}
+  {{ form.category.label_tag }} {{ form.category }}
+  {{ form.level.label_tag }} {{ form.level }}
+  {{ form.sort.label_tag }} {{ form.sort }}
+  <span class="check">{{ form.open_source }} {{ form.open_source.label_tag }}</span>
+  {% if form.tag.value %}<input type="hidden" name="tag" value="{{ form.tag.value }}">{% endif %}
+  <button class="btn">Filteren</button> <a href="{% url 'catalog:tool_list' %}">Wissen</a>
+</form>
+<p class="meta">{{ page.paginator.count }} tool{{ page.paginator.count|pluralize:"s" }}{% if form.tag.value %} met tag “{{ form.tag.value }}”{% endif %}</p>
+<div class="grid">
+{% for tool in page %}{% include "_tool_card.html" %}{% empty %}<p>Geen tools gevonden. Mis je een tool? <a href="{% url 'catalog:submit' %}">Zend hem in</a>.</p>{% endfor %}
+</div>
+{% if page.has_other_pages %}
+<nav class="pager">
+  {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">« Vorige</a>{% endif %}
+  <span>Pagina {{ page.number }} van {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Volgende »</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

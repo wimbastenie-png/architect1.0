@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Tool inzenden{% endblock %}
+{% block content %}
+<h1>Tool inzenden</h1>
+<div class="box">
+<p>We indexeren bestaande projecten: link naar de <strong>officiële repository</strong> (GitHub, GitLab, Codeberg, ...), nooit naar een losse binary. Elke inzending wordt eerst door een moderator beoordeeld en is tot dan niet publiek.</p>
+<p>Lees het <a href="{% url 'core:policy' %}" target="_blank" rel="noopener">inhoudsbeleid</a>: malware, stealers, ransomware, crypters, phishingkits en exploits voor niet-gepatchte kwetsbaarheden zonder disclosure worden geweigerd en kunnen tot beperking van je account leiden.</p>
+</div>
+<form method="post" class="form" novalidate>{% csrf_token %}
+  {% include "_form.html" %}
+  <button class="btn">Inzenden voor moderatie</button>
+</form>
+{% endblock %}
