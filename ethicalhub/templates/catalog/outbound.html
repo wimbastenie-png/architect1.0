@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Je verlaat {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="box narrow">
+<h1>Je gaat naar een externe bron</h1>
+<p>Je verlaat {{ SITE_NAME }} en gaat naar de officiële bron van <strong>{{ tool.name }}</strong>:</p>
+<p><code>{{ url }}</code></p>
+<p>Controleer altijd zelf of dit de echte projectpagina is en verifieer checksums of handtekeningen van downloads.</p>
+<div class="legal"><p>{{ tool.legal_notes|linebreaksbr }}</p></div>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="ack" value="1">
+  <p>Door verder te gaan bevestig je dat je deze tool alleen gebruikt op systemen die van jou zijn of waarvoor je toestemming van de eigenaar hebt, conform de <a href="{% url 'core:terms' %}">gebruiksvoorwaarden</a>.</p>
+  <button class="btn">Ik begrijp het, ga verder</button> <a href="{{ tool.get_absolute_url }}">Terug</a>
+</form>
+</div>
+{% endblock %}

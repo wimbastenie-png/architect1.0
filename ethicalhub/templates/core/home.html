@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Start{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>De gecureerde index voor ethische hackers</h1>
+  <p>Vind erkende open-sourcetools voor pentesten, bug bounty, CTF en incidentrespons, met per tool het doel, juridische kanttekeningen, installatie en een veilige oefenomgeving.</p>
+  <form action="{% url 'catalog:tool_list' %}" method="get" class="searchbar" role="search">
+    <input type="search" name="q" placeholder="Zoek bv. nmap, forensics, sqli" maxlength="100" aria-label="Zoeken">
+    <button class="btn">Zoeken</button>
+  </form>
+</section>
+<h2>Categorieën</h2>
+<div class="grid">
+{% for c in categories %}
+  <a class="card catlink" href="{% url 'catalog:tool_list' %}?category={{ c.slug }}"><h3>{{ c.name }}</h3><p>{{ c.description }}</p></a>
+{% endfor %}
+</div>
+{% if beginner_tools %}
+<h2>Starten als beginner</h2>
+<p>Begin in een eigen lab of met een bewust kwetsbare app. Nooit op systemen van anderen zonder toestemming.</p>
+<div class="grid">{% for tool in beginner_tools %}{% include "_tool_card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Inhoudsbeleid{% endblock %}
+{% block content %}
+<h1>Inhoudsbeleid</h1>
+<p>{{ SITE_NAME }} is een <strong>index</strong>: we linken naar officiële repositories en documentatie en hosten zelf geen software, binaries of exploits. Elke community-inzending wordt eerst door een moderator beoordeeld.</p>
+<h2>Wat wél past</h2>
+<ul>
+  <li>Algemeen erkende tools voor verkenning, scanning, webtests, netwerkanalyse, wachtwoordaudits, reverse engineering, forensics, draadloze audits en rapportage.</li>
+  <li>Exploitatie-frameworks en proof-of-concepts voor <strong>publiek bekende en gepatchte</strong> kwetsbaarheden, met disclosure-context (advisory, CVE, patchdatum).</li>
+  <li>Leermateriaal en bewust kwetsbare oefenomgevingen.</li>
+</ul>
+<h2>Geweigerde categorieën</h2>
+<table class="table">
+  <thead><tr><th>Categorie</th><th>Omschrijving</th></tr></thead>
+  <tbody>{% for name, desc in refused %}<tr><td>{{ name }}</td><td>{{ desc }}</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Hoe we dit afdwingen</h2>
+<ul>
+  <li>Inzendingen zijn pas zichtbaar na goedkeuring door een moderator (vier-ogenprincipe: niemand keurt zijn eigen inzending goed).</li>
+  <li>Alleen https-links naar erkende codehosts; geen rechtstreekse links naar binaries, paste-sites of anonieme filehosts.</li>
+  <li>Automatische signalering van risicovolle trefwoorden voor prioritaire controle.</li>
+  <li>Meldfunctie; na meerdere ernstige meldingen wordt een community-tool automatisch verborgen tot een moderator beslist.</li>
+  <li>Rate limiting, wachttijd voor nieuwe accounts en logging van uitgaande klikken (met gehasht IP-adres).</li>
+</ul>
+<p>Vermoed je misbruik? Gebruik de meldknop bij de tool of mail {{ ABUSE_CONTACT }}.</p>
+{% endblock %}

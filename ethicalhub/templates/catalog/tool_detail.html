@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}{{ tool.name }}{% endblock %}
+{% block content %}
+{% if not tool.is_visible %}<div class="warn">Niet publiek zichtbaar: {{ tool.get_status_display }}{% if tool.is_hidden %} – {{ tool.hidden_reason }}{% endif %}</div>{% endif %}
+<p class="crumbs"><a href="{% url 'catalog:tool_list' %}">Catalogus</a> › <a href="{% url 'catalog:tool_list' %}?category={{ tool.category.slug }}">{{ tool.category.name }}</a></p>
+<h1>{{ tool.name }}</h1>
+<p class="lead">{{ tool.summary }}</p>
+<p class="meta">
+  <span class="badge lvl-{{ tool.level }}">{{ tool.get_level_display }}</span>
+  {% if tool.license %}<span class="badge">{% if tool.license.url %}<a href="{{ tool.license.url }}" rel="noopener noreferrer" target="_blank">{{ tool.license }}</a>{% else %}{{ tool.license.name }}{% endif %}</span>{% endif %}
+  {% if tool.platforms %}<span class="badge">{{ tool.platforms }}</span>{% endif %}
+  {% if tool.is_curated %}<span class="badge ok">Gecureerd door de redactie</span>{% else %}<span class="badge muted">Community-inzending</span>{% endif %}
+  {% with v=tool.latest_version %}{% if v %}<span class="badge">Versie {{ v.version }}</span>{% endif %}{% endwith %}
+  {% if num_ratings %}<span>★ {{ avg_rating|floatformat:1 }} ({{ num_ratings }})</span>{% endif %}
+</p>
+{% if tool.is_visible %}
+<p class="links">{% for kind, label in kinds %}<a class="btn{% if not forloop.first %} secondary{% endif %}" href="{% url 'catalog:outbound' tool.slug kind %}" rel="nofollow">{{ label }} ↗</a> {% endfor %}</p>
+{% endif %}
+<div class="cols">
+  <section><h2>Doel</h2><p>{{ tool.purpose|linebreaksbr }}</p></section>
+  <section class="legal"><h2>Juridische kanttekeningen</h2><p>{{ tool.legal_notes|linebreaksbr }}</p></section>
+  <section><h2>Installatie</h2><pre class="code">{{ tool.install_instructions }}</pre></section>
+  <section><h2>Veilig oefenen</h2><p>{{ tool.practice_environment|linebreaksbr }}</p></section>
+  {% if tool.disclosure_context %}<section><h2>Disclosure-context</h2><p>{{ tool.disclosure_context|linebreaksbr }}</p></section>{% endif %}
+</div>
+{% if tool.tags.all %}<p>Tags: {% for t in tool.tags.all %}<a class="tag" href="{% url 'catalog:tool_list' %}?tag={{ t.slug }}">{{ t.name }}</a> {% endfor %}</p>{% endif %}
+{% if tool.flag_reasons and perms.catalog.moderate_tool %}<div class="warn"><strong>Automatische signalen:</strong> {{ tool.flag_reasons|linebreaksbr }}</div>{% endif %}
+
+{% if tool.is_visible %}
+<h2>Beoordelingen</h2>
+{% for r in ratings %}<div class="review"><strong>{{ r.score }} ★</strong> {{ r.user.username }}{% if r.comment %}: {{ r.comment }}{% endif %}</div>{% empty %}<p>Nog geen beoordelingen.</p>{% endfor %}
+<div class="cols">
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'catalog:rate' tool.slug %}" class="form box">{% csrf_token %}
+    <h3>Jouw beoordeling</h3>{% with form=rating_form %}{% include "_form.html" %}{% endwith %}
+    <button class="btn">Opslaan</button>
+  </form>
+  <form method="post" action="{% url 'catalog:report' tool.slug %}" class="form box">{% csrf_token %}
+    <h3>Melden</h3><p class="help">Malware, namaaklink, foute info? Moderatoren bekijken elke melding.</p>
+    {% with form=report_form %}{% include "_form.html" %}{% endwith %}
+    <button class="btn danger">Melding versturen</button>
+  </form>
+{% else %}
+  <p><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in</a> om te beoordelen of te melden. Zonder account: {{ ABUSE_CONTACT }}.</p>
+{% endif %}
+</div>
+{% endif %}
+{% endblock %}

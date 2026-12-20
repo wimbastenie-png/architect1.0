@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block title %}Gebruiksvoorwaarden{% endblock %}
+{% block content %}
+<article class="prose">
+<h1>Gebruiksvoorwaarden</h1>
+<p class="warn"><strong>Concept, versie {{ TERMS_VERSION }}.</strong> Deze tekst is nog niet juridisch gecontroleerd en moet door een jurist worden nagekeken vóór publicatie.</p>
+
+<h2>1. Wat {{ SITE_NAME }} is</h2>
+<p>{{ SITE_NAME }} is een gecureerde index van beveiligingstools en leermateriaal. We verwijzen naar de officiële websites en repositories van de makers. We hosten zelf geen software en zijn niet verantwoordelijk voor de inhoud van externe bronnen.</p>
+
+<h2>2. Toegestaan gebruik</h2>
+<p>Je gebruikt dit platform en de tools waarnaar het verwijst uitsluitend voor legitiem beveiligingsonderzoek, onderwijs en verdediging. Je test alleen systemen, netwerken, applicaties of apparaten:</p>
+<ul>
+  <li>die van jou zijn, of</li>
+  <li>waarvoor je vooraf uitdrukkelijke, bij voorkeur schriftelijke toestemming hebt van de eigenaar, met een afgebakende scope, of</li>
+  <li>die binnen de regels van een publiek bugbounty- of responsible-disclosure-programma vallen, of</li>
+  <li>die daarvoor bedoeld zijn (eigen lab, CTF, oefenplatformen).</li>
+</ul>
+
+<h2>3. Verboden gebruik</h2>
+<p>Het is verboden het platform te gebruiken om: zonder toestemming systemen binnen te dringen, te verstoren of gegevens te onderscheppen; malware, ransomware, stealers, phishingkits of exploits voor niet-gepatchte kwetsbaarheden zonder disclosure-context te verspreiden of te zoeken; gestolen gegevens te delen; of anderen te helpen bij zulke handelingen. Zie ook het <a href="{% url 'core:policy' %}">inhoudsbeleid</a>.</p>
+
+<h2>4. Eigen verantwoordelijkheid</h2>
+<p>Je bent zelf verantwoordelijk voor naleving van de wet in jouw land (zoals strafrecht rond computerinbraak, telecom- en privacywetgeving, waaronder de AVG/GDPR) en van de licenties van de tools. Beveiligingstools kunnen systemen verstoren of gegevens beschadigen; je gebruikt ze op eigen risico.</p>
+
+<h2>5. Inzendingen</h2>
+<p>Wie een tool inzendt, verklaart dat de links naar de officiële bron wijzen en dat de tool niet onder een geweigerde categorie valt. Elke inzending wordt eerst gemodereerd. We mogen inzendingen weigeren, aanpassen of verwijderen zonder opgave van reden.</p>
+
+<h2>6. Moderatie, meldingen en maatregelen</h2>
+<p>Iedereen met een account kan inhoud melden. We kunnen inhoud verbergen, accounts beperken of verwijderen bij (vermoeden van) misbruik. Bij concrete aanwijzingen van strafbare feiten kunnen we gegevens bewaren en, waar de wet dat vereist, delen met bevoegde autoriteiten.</p>
+
+<h2>7. Welke gegevens we bijhouden</h2>
+<p>We bewaren je gebruikersnaam, optioneel e-mailadres, je akkoordverklaringen, inzendingen, meldingen, beoordelingen en een log van klikken naar externe bronnen. IP-adressen bewaren we alleen als niet-omkeerbare hash, om misbruik te kunnen beperken. Details staan in de privacyverklaring.</p>
+
+<h2>8. Aansprakelijkheid</h2>
+<p>Het platform wordt aangeboden "zoals het is". Voor zover de wet dat toelaat, zijn we niet aansprakelijk voor schade door het gebruik van tools of informatie waarnaar we verwijzen.</p>
+
+<h2>9. Wijzigingen</h2>
+<p>We kunnen deze voorwaarden wijzigen. Bij een nieuwe versie vragen we je opnieuw akkoord te gaan voordat je verder kunt inzenden, melden of beoordelen.</p>
+
+<p>Vragen of misbruik melden: {{ ABUSE_CONTACT }}</p>
+</article>
+{% endblock %}
