@@ -249,14 +249,60 @@ RETENTION_DAYS = {
     "unconfirmed_2fa": int(os.environ.get("RETENTION_UNCONFIRMED_2FA_DAYS", "1")),
     "digest_logs": int(os.environ.get("RETENTION_DIGEST_LOGS_DAYS", "90")),
 }
+# Database backups are pruned by deploy/backup.sh with the same variable; shown in the privacy statement.
+BACKUP_KEEP_DAYS = int(os.environ.get("BACKUP_KEEP_DAYS", "14"))
+
+# --- Operations: error reports, logging, monitoring ------------------------------
+# DJANGO_ADMINS="Naam:adres@example.org,Ander:ander@example.org" receives server errors (HTTP 500) by e-mail.
+ADMINS = [tuple(a.split(":", 1)) for a in os.environ.get("DJANGO_ADMINS", "").split(",") if ":" in a]
+SERVER_EMAIL = os.environ.get("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+# The health check must answer on plain HTTP inside the container network.
+SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
+# HSTS preload is a deliberate, hard-to-undo choice (see above); keep `check --deploy` clean without it.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"}},
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        "mail_admins": {"class": "django.utils.log.AdminEmailHandler", "level": "ERROR", "filters": ["require_debug_false"]},
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        "security": {"handlers": ["console"], "level": "INFO"},
-        "django.security": {"handlers": ["console"], "level": "WARNING"},
+        "security": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "django.request": {"handlers": ["console", "mail_admins"], "level": "ERROR", "propagate": False},
     },
 }
+
+# Optional error monitoring with Sentry (or a compatible, self-hosted service such as GlitchTip).
+# Privacy by default: no user identity, IP addresses, cookies, request bodies, query strings or local variables.
+SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
+if SENTRY_DSN:
+    import sentry_sdk
+
+    def _scrub_event(event, hint):
+        # Belt and braces on top of data_collection: never ship identity or the WSGI environment.
+        event.pop("user", None)
+        event.get("request", {}).pop("env", None)
+        return event
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
+        release=os.environ.get("APP_VERSION") or None,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "allowlist", "terms": ["content-type", "content-length", "user-agent"]}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "stack_frame_variables": False,
+        },
+        before_send=_scrub_event,
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0")),
+    )

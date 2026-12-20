@@ -1,0 +1,25 @@
+# Caddy obtains and renews TLS certificates automatically for {$DOMAIN}.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Small request bodies only (the app accepts no uploads).
+	request_body {
+		max_size 512KB
+	}
+
+	# Cheap bot filter: common scanner paths never exist here; answer without touching Django.
+	@scanners path /wp-admin* /wp-login.php /xmlrpc.php /.env /.git/* /phpmyadmin* /cgi-bin/* /vendor/phpunit/*
+	respond @scanners 404
+
+	# No access log by default (it would contain IP addresses). Enable deliberately, with rotation:
+	# log { output file /data/access.log { roll_keep_for 720h } }
+
+	reverse_proxy web:8000 {
+		health_uri /healthz
+		health_interval 30s
+		# Django only answers for hosts in DJANGO_ALLOWED_HOSTS.
+		health_headers {
+			Host {$DOMAIN}
+		}
+	}
+}

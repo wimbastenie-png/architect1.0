@@ -34,6 +34,8 @@
 | 12 | Moderatorendigest | Moderatoren | E-mailadres, aantallen open werk | Moderatoren informeren | 6.1.f | Log 90 d | E-mailprovider |
 | 13 | Sessies en cookies | Bezoekers | `sessionid`, `csrftoken` | Inloggen, CSRF-bescherming | Strikt noodzakelijk (6.1.b/f) | Max. 14 d | – |
 | 14 | Applicatie- en serverlogs | Bezoekers | Applicatielogs: gebruikers-id's, tijdstippen, gebeurtenissen, IP alleen als hash. Toegangslog van webserver/proxy: IP-adres en URL | Beveiliging, foutopsporing | 6.1.f | *[max. 30 d, in te stellen bij de hosting]* | Hosting |
+| 15 | Database-back-ups | Alle betrokkenen | Volledige kopie van de database | Herstel na storing of incident | 6.1.f | `BACKUP_KEEP_DAYS` (14 d) | Opslag back-ups *[partij, land]* |
+| 16 | Foutmonitoring (optioneel, `SENTRY_DSN`) | Bezoekers bij een fout | URL zonder querystring, browserversie, technische foutgegevens; geen identiteit, IP, cookies of formulierinhoud | Fouten opsporen en verhelpen | 6.1.f | *[termijn van de dienst, max. 90 d]* | *[Sentry/GlitchTip, land]* |
 
 ## Rechten van betrokkenen (art. 15–22)
 

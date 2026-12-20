@@ -35,6 +35,8 @@ def privacy(request):
         "controller_address": settings.CONTROLLER_ADDRESS,
         "privacy_updated": settings.PRIVACY_UPDATED,
         "session_days": settings.SESSION_COOKIE_AGE // 86400,
+        "backup_days": settings.BACKUP_KEEP_DAYS,
+        "error_monitoring": bool(settings.SENTRY_DSN),
     })
 
 

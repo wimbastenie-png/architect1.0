@@ -88,25 +88,36 @@ DJANGO_DEBUG=1 python manage.py test
 DJANGO_DEBUG=1 POSTGRES_DB=ethicalhub POSTGRES_USER=... POSTGRES_PASSWORD=... python manage.py test
 ```
 
-## Productie (kort)
+## Productie (Docker)
 
-1. PostgreSQL en Redis (Redis is nodig zodat rate limiting over alle workers heen telt).
-2. Zet de variabelen uit `.env.example` (nooit DEBUG aan, een sterke `DJANGO_SECRET_KEY` en `IP_HASH_SALT`).
-3. `python manage.py migrate && python manage.py collectstatic --noinput && python manage.py seed_catalog`
-4. `gunicorn config.wsgi --workers 3 --bind 127.0.0.1:8000` achter een reverse proxy met TLS (Caddy/nginx).
-5. `python manage.py check --deploy` moet schoon zijn (op de HSTS-preload-waarschuwing na).
-6. Plan `check_sources`, `notify_moderators` en `purge_data` dagelijks in.
+```bash
+cp .env.example .env        # invullen: DOMAIN, geheimen, e-mail, privacyvelden
+docker compose up -d --build
+docker compose exec web python manage.py seed_catalog
+docker compose exec web python manage.py createsuperuser
+```
+
+De stack bestaat uit Caddy (automatische HTTPS), gunicorn/Django (read-only container, geen root),
+PostgreSQL en Redis. Alleen Caddy is van buitenaf bereikbaar. Health check: `/healthz`. Back-up:
+`docker compose --profile tools run --rm backup`. Geplande taken, monitoring, back-up/herstel,
+updates en incidentaanpak staan in [docs/PRODUCTIE.md](docs/PRODUCTIE.md).
+
+**CI** (`.github/workflows/ethicalhub.yml`, bij elke PR die `ethicalhub/` raakt en wekelijks): tests op
+SQLite en PostgreSQL, ontbrekende migraties, `check --deploy`, `pip-audit` op bekende kwetsbaarheden,
+en een Docker-smoketest van de volledige stack (`deploy/smoke_test.sh`). Dependabot stelt wekelijks
+updates voor.
 
 ## Structuur
 
 ```
 ethicalhub/
-├── config/            settings (security, rate limits, policy), urls, wsgi
+├── config/            settings (security, rate limits, policy, logging/monitoring), urls, wsgi
 ├── core/              security headers, rate limiter, IP-hashing, inhoudsbeleid, bewaartermijnen, statische pagina's
 ├── accounts/          registratie met akkoordverklaring, login, 2FA, wachtwoordherstel, export en verwijdering
 ├── catalog/           modellen, zoeken, screening, services (inzending/melding/moderatie), views, seed
 ├── learning/          leerpaden per rol/niveau, stappen, voortgang, seed
 ├── moderation/        reputatie, reviewer-aanbevelingen, bezwaren, berichten, moderatorendigest
+├── deploy/            Caddyfile, back-up/herstel, Docker-smoketest
 ├── templates/         Django-templates (geen inline JS/CSS: strikte CSP)
 └── static/css/        stylesheet
 ```
