@@ -36,7 +36,10 @@ INSTALLED_APPS = [
     "core",
     "accounts",
     "catalog",
+    "learning",
 ]
+if os.environ.get("POSTGRES_DB"):
+    INSTALLED_APPS.append("django.contrib.postgres")  # Full-text search helpers.
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -193,6 +196,7 @@ RATE_LIMITS = {
     "rate": (30, 60 * 60),
     "outbound": (60, 60 * 60),
     "search": (120, 60),
+    "progress": (120, 60 * 60),
 }
 
 LOGGING = {

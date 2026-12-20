@@ -8,6 +8,7 @@ admin.site.site_title = "EthicalHub beheer"
 urlpatterns = [
     path(settings.ADMIN_URL_PATH, admin.site.urls),
     path("account/", include("accounts.urls")),
+    path("leerpaden/", include("learning.urls")),
     path("", include("catalog.urls")),
     path("", include("core.urls")),
 ]

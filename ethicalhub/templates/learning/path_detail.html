@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}{{ path.title }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'learning:path_list' %}">Leerpaden</a> › {{ path.get_role_display }}</p>
+<h1>{{ path.title }}</h1>
+<p class="lead">{{ path.summary }}</p>
+<p class="meta"><span class="badge lvl-{{ path.level }}">{{ path.get_level_display }}</span> <span class="badge">{{ steps|length }} stappen · ± {{ path.estimated_hours }} u</span>
+{% if user.is_authenticated %}<span>Voortgang: {{ num_done }}/{{ steps|length }}</span>{% endif %}</p>
+{% if user.is_authenticated and steps %}<progress class="progress" max="{{ steps|length }}" value="{{ num_done }}">{{ num_done }}/{{ steps|length }}</progress>{% endif %}
+<div class="legal"><p>{{ path.introduction|linebreaksbr }}</p></div>
+<ol class="steps">
+{% for s in steps %}
+  <li id="stap-{{ s.order }}" class="box step{% if s.done %} done{% endif %}">
+    <h2>{{ s.order }}. {{ s.title }}{% if s.done %} <span class="badge ok">Afgerond</span>{% endif %}</h2>
+    {% with tool=s.visible_tool %}{% if tool %}<p class="meta">Tool: <a href="{{ tool.get_absolute_url }}">{{ tool.name }}</a> <span class="badge">{{ tool.category.name }}</span> – lees ook de juridische kanttekeningen en installatie op de toolpagina.</p>{% endif %}{% endwith %}
+    <p>{{ s.explanation|linebreaksbr }}</p>
+    <h3>Opdracht</h3>
+    <p>{{ s.exercise|linebreaksbr }}</p>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'learning:toggle_step' path.slug s.pk %}">{% csrf_token %}
+      <button class="btn {% if s.done %}secondary{% else %}small{% endif %}">{% if s.done %}Markeer als niet afgerond{% else %}Markeer als afgerond{% endif %}</button>
+    </form>
+    {% endif %}
+  </li>
+{% endfor %}
+</ol>
+{% if not user.is_authenticated %}<p><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in</a> om je voortgang bij te houden.</p>{% endif %}
+{% endblock %}

@@ -15,7 +15,7 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 export DJANGO_DEBUG=1                # Windows PowerShell: $env:DJANGO_DEBUG="1"
 python manage.py migrate
-python manage.py seed_catalog        # 11 categorieën, 20 erkende tools, groep 'Moderatoren'
+python manage.py seed_catalog        # 11 categorieën, 20 tools, 5 leerpaden, groep 'Moderatoren'
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -26,10 +26,18 @@ Een moderator toevoegen: admin → Gebruikers → gebruiker → groep "Moderator
 
 In DEBUG-modus is de wachttijd voor nieuwe accounts 0 uur, zodat je meteen kunt testen.
 
+## Zoeken
+
+Met PostgreSQL (`POSTGRES_DB` gezet) gebruikt de catalogus gewogen full-text search: Nederlandse
+stemming, prefix-matching (`wire` vindt Wireshark) en operatoren (`"exacte zin"`, `-uitsluiten`, `or`).
+Op SQLite (lokaal) valt de zoekfunctie terug op een eenvoudige tekstmatch.
+
 ## Tests
 
 ```bash
 DJANGO_DEBUG=1 python manage.py test
+# Ook de PostgreSQL-specifieke zoektests draaien:
+DJANGO_DEBUG=1 POSTGRES_DB=ethicalhub POSTGRES_USER=... POSTGRES_PASSWORD=... python manage.py test
 ```
 
 ## Productie (kort)
@@ -47,7 +55,8 @@ ethicalhub/
 ├── config/            settings (security, rate limits, policy), urls, wsgi
 ├── core/              security headers, rate limiter, IP-hashing, inhoudsbeleid, statische pagina's
 ├── accounts/          registratie met akkoordverklaring, login (rate limited), terms_required
-├── catalog/           modellen, screening, services (inzending/melding/moderatie), views, seed
+├── catalog/           modellen, zoeken, screening, services (inzending/melding/moderatie), views, seed
+├── learning/          leerpaden per rol/niveau, stappen, voortgang, seed
 ├── templates/         Django-templates (geen inline JS/CSS: strikte CSP)
 └── static/css/        stylesheet
 ```

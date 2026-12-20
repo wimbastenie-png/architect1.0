@@ -1,4 +1,5 @@
 from django.contrib.auth.models import Group, Permission
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils.text import slugify
@@ -39,3 +40,4 @@ class Command(BaseCommand):
         group.permissions.add(Permission.objects.get(codename="moderate_tool", content_type__app_label="catalog"))
         if options["verbosity"]:
             self.stdout.write(self.style.SUCCESS(f"Seeded {len(CATEGORIES)} categories and {len(TOOLS)} tools."))
+        call_command("seed_learning", verbosity=options["verbosity"])

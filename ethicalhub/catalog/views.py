@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.db.models import Avg, Count, F, Q
+from django.db.models import Avg, Count, F
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -18,8 +18,11 @@ from core import ratelimit
 from core.ratelimit import rate_limit
 from core.utils import request_fingerprint
 
+from learning.models import LearningPath
+
 from . import services
 from .forms import ModerationForm, RatingForm, ReportForm, ReportHandlingForm, SearchForm, ToolSubmissionForm
+from .search import search_tools
 from .models import ModerationAction, OutboundClick, Rating, Report, Tool
 
 logger = logging.getLogger("security")
@@ -33,10 +36,7 @@ def tool_list(request):
         if data["q"]:
             if ratelimit.hit(request, "search"):
                 return render(request, "core/429.html", status=429)
-            q = data["q"]
-            tools = tools.filter(
-                Q(name__icontains=q) | Q(summary__icontains=q) | Q(purpose__icontains=q) | Q(tags__name__icontains=q)
-            ).distinct()
+            tools = search_tools(tools, data["q"])
         if data["category"]:
             tools = tools.filter(category=data["category"])
         if data["level"]:
@@ -45,8 +45,10 @@ def tool_list(request):
             tools = tools.filter(tags__slug=data["tag"])
         if data["open_source"]:
             tools = tools.filter(license__is_open_source=True)
-        sort = data.get("sort") or "name"
-        if sort == "rating":
+        sort = data.get("sort") or ("relevance" if data["q"] else "name")
+        if sort == "relevance" and data["q"]:
+            tools = tools.order_by("-relevance", "name")
+        elif sort == "rating":
             tools = tools.order_by(F("avg_rating").desc(nulls_last=True), "name")
         elif sort == "new":
             tools = tools.order_by("-created_at")
@@ -82,6 +84,7 @@ def tool_detail(request, slug):
         "rating_form": RatingForm(instance=own_rating),
         "report_form": ReportForm(),
         "kinds": [(k, label) for k, label in OutboundClick.Kind.choices if tool.link_for(k)],
+        "learning_paths": LearningPath.objects.published().filter(steps__tool=tool).distinct(),
     })
 
 

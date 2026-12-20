@@ -9,6 +9,15 @@
     <button class="btn">Zoeken</button>
   </form>
 </section>
+{% if paths %}
+<h2>Leerpaden</h2>
+<div class="grid">
+{% for p in paths %}
+  <a class="card catlink" href="{{ p.get_absolute_url }}"><h3>{{ p.title }}</h3><p class="meta"><span class="badge">{{ p.get_role_display }}</span> <span class="badge lvl-{{ p.level }}">{{ p.get_level_display }}</span></p><p>{{ p.summary }}</p></a>
+{% endfor %}
+</div>
+<p><a href="{% url 'learning:path_list' %}">Alle leerpaden »</a></p>
+{% endif %}
 <h2>Categorieën</h2>
 <div class="grid">
 {% for c in categories %}

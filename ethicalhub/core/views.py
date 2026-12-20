@@ -1,6 +1,7 @@
 from django.shortcuts import render
 
 from catalog.models import Category, Tool
+from learning.models import LearningPath
 
 from .policy import REFUSED_CATEGORIES
 
@@ -8,7 +9,8 @@ from .policy import REFUSED_CATEGORIES
 def home(request):
     categories = Category.objects.all()
     beginner_tools = Tool.objects.visible().filter(level=Tool.Level.BEGINNER).select_related("category")[:6]
-    return render(request, "core/home.html", {"categories": categories, "beginner_tools": beginner_tools})
+    paths = LearningPath.objects.published()[:3]
+    return render(request, "core/home.html", {"categories": categories, "beginner_tools": beginner_tools, "paths": paths})
 
 
 def terms(request):

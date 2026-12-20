@@ -15,7 +15,7 @@ class SearchForm(forms.Form):
     level = forms.ChoiceField(label="Niveau", required=False, choices=[("", "Alle niveaus"), *Tool.Level.choices])
     tag = forms.SlugField(label="Tag", required=False, max_length=40)
     open_source = forms.BooleanField(label="Alleen open source", required=False)
-    sort = forms.ChoiceField(label="Sorteren", required=False, choices=[("name", "Naam"), ("rating", "Beoordeling"), ("new", "Nieuwste")])
+    sort = forms.ChoiceField(label="Sorteren", required=False, choices=[("", "Relevantie / naam"), ("name", "Naam"), ("rating", "Beoordeling"), ("new", "Nieuwste")])
 
 
 class ToolSubmissionForm(forms.Form):
