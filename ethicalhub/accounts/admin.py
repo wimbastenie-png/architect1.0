@@ -5,7 +5,8 @@ from .models import Profile, TermsAcceptance
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "terms_version", "terms_accepted_at", "is_restricted")
+    list_display = ("user", "reputation", "terms_version", "terms_accepted_at", "is_restricted")
+    readonly_fields = ("reputation",)
     list_filter = ("is_restricted", "terms_version")
     search_fields = ("user__username",)
     list_editable = ("is_restricted",)

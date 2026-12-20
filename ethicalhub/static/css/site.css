@@ -83,3 +83,7 @@ textarea { min-height: 7rem; }
 .step.done { border-color: var(--accent); }
 .step h2 { margin-top: 0; font-size: 1.2rem; }
 .progress { width: 100%; max-width: 480px; height: .7rem; accent-color: var(--accent); }
+
+/* Notifications */
+.notifications { list-style: none; padding: 0; }
+.notifications .unread { border-color: var(--accent); }

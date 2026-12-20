@@ -120,7 +120,10 @@ class Tool(models.Model):
 
     class Meta:
         ordering = ["name"]
-        permissions = [("moderate_tool", "Kan tools en meldingen modereren")]
+        permissions = [
+            ("moderate_tool", "Kan tools en meldingen modereren"),
+            ("review_tool", "Kan inzendingen beoordelen met een aanbeveling (vertrouwde reviewer)"),
+        ]
         indexes = [models.Index(fields=["status", "is_hidden"])]
 
     def __str__(self):
@@ -249,6 +252,8 @@ class ModerationAction(models.Model):
         ESCALATE = "escalate", "Geëscaleerd na meldingen"
         SOURCE_FLAG = "source_flag", "Broncontrole: herbeoordeling nodig"
         SOURCE_OK = "source_ok", "Broncontrole: bron akkoord"
+        APPEAL_UPHELD = "appeal_upheld", "Bezwaar gegrond"
+        APPEAL_DENIED = "appeal_denied", "Bezwaar ongegrond"
         RESOLVE_REPORT = "resolve_report", "Melding opgelost"
         DISMISS_REPORT = "dismiss_report", "Melding afgewezen"
 

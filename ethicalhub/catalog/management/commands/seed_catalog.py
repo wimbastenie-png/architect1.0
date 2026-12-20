@@ -9,7 +9,7 @@ from catalog.seed_data import CATEGORIES, LICENSES, TOOLS
 
 
 class Command(BaseCommand):
-    help = "Load the curated starter catalogue and create the 'Moderatoren' group (idempotent)."
+    help = "Load the curated starter catalogue and create the 'Moderatoren' and 'Reviewers' groups (idempotent)."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -38,6 +38,8 @@ class Command(BaseCommand):
 
         group, _ = Group.objects.get_or_create(name="Moderatoren")
         group.permissions.add(Permission.objects.get(codename="moderate_tool", content_type__app_label="catalog"))
+        reviewers, _ = Group.objects.get_or_create(name="Reviewers")
+        reviewers.permissions.add(Permission.objects.get(codename="review_tool", content_type__app_label="catalog"))
         if options["verbosity"]:
             self.stdout.write(self.style.SUCCESS(f"Seeded {len(CATEGORIES)} categories and {len(TOOLS)} tools."))
         call_command("seed_learning", verbosity=options["verbosity"])

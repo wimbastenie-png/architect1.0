@@ -19,6 +19,9 @@ from core.ratelimit import rate_limit
 from core.utils import request_fingerprint
 
 from learning.models import LearningPath
+from moderation.models import Appeal
+from moderation.reputation import daily_submission_cap
+from moderation.services import vote_tally
 
 from . import services
 from .forms import ModerationForm, RatingForm, ReportForm, ReportHandlingForm, SearchForm, ToolSubmissionForm
@@ -65,6 +68,9 @@ def _get_tool_for_viewer(request, slug):
         return tool
     user = request.user
     if user.is_authenticated and (user.has_perm("catalog.moderate_tool") or tool.submitted_by_id == user.pk):
+        return tool
+    # Trusted reviewers may read pending submissions (not rejected or hidden ones) to review them.
+    if user.is_authenticated and tool.status == Tool.Status.PENDING and user.has_perm("catalog.review_tool"):
         return tool
     raise Http404
 
@@ -130,8 +136,9 @@ def submit_tool(request):
     if own.filter(status=Tool.Status.PENDING).count() >= 5:
         messages.warning(request, "Je hebt al 5 inzendingen in moderatie. Wacht tot die beoordeeld zijn.")
         return redirect("accounts:dashboard")
-    if own.filter(created_at__gte=timezone.now() - timedelta(hours=24)).count() >= settings.SUBMISSIONS_PER_DAY:
-        messages.warning(request, f"Je kunt maximaal {settings.SUBMISSIONS_PER_DAY} tools per 24 uur inzenden.")
+    cap = daily_submission_cap(profile)  # Depends on reputation tier.
+    if own.filter(created_at__gte=timezone.now() - timedelta(hours=24)).count() >= cap:
+        messages.warning(request, f"Je kunt maximaal {cap} tool{'s' if cap != 1 else ''} per 24 uur inzenden.")
         return redirect("accounts:dashboard")
     form = ToolSubmissionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -184,9 +191,12 @@ def rate_tool(request, slug):
 @login_required
 @permission_required("catalog.moderate_tool", raise_exception=True)
 def moderation_queue(request):
-    pending = Tool.objects.filter(status=Tool.Status.PENDING).select_related("category", "submitted_by")
+    pending = Tool.objects.filter(status=Tool.Status.PENDING).select_related("category", "submitted_by__profile")
     # Flagged submissions first, then oldest first.
     pending = sorted(pending, key=lambda t: (not t.flag_reasons, t.created_at))
+    for t in pending:
+        t.tally = vote_tally(t)
+    appeals = Appeal.objects.filter(status=Appeal.Status.OPEN).select_related("tool", "user__profile").order_by("created_at")
     open_reports = (
         Report.objects.filter(status=Report.Status.OPEN).select_related("tool", "reporter").order_by("tool__name", "-created_at")
     )
@@ -201,6 +211,7 @@ def moderation_queue(request):
         "open_reports": open_reports,
         "hidden": hidden,
         "source_review": source_review,
+        "appeals": appeals,
         "recent_actions": ModerationAction.objects.select_related("tool", "actor")[:25],
         "top_clicks": top_clicks,
     })

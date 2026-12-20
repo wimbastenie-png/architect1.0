@@ -21,5 +21,21 @@
   <li>Meldfunctie; na meerdere ernstige meldingen wordt een community-tool automatisch verborgen tot een moderator beslist.</li>
   <li>Rate limiting, wachttijd voor nieuwe accounts en logging van uitgaande klikken (met gehasht IP-adres).</li>
 </ul>
+<h2 id="reputatie">Reputatie, reviewers en bezwaar</h2>
+<p>Je reputatie volgt alleen uit moderatiebeslissingen en wordt telkens opnieuw berekend:</p>
+<table class="table"><tbody>
+  <tr><td>Goedgekeurde inzending</td><td>+{{ weights.approved_submission }}</td></tr>
+  <tr><td>Geweigerde inzending</td><td>{{ weights.rejected_submission }}</td></tr>
+  <tr><td>Terechte melding (er werd actie ondernomen)</td><td>+{{ weights.report_upheld }}</td></tr>
+  <tr><td>Afgewezen melding</td><td>{{ weights.report_dismissed }}</td></tr>
+  <tr><td>Aanbeveling als reviewer die overeenkomt met de beslissing</td><td>+{{ weights.vote_agreed }}</td></tr>
+  <tr><td>Aanbeveling die niet overeenkomt</td><td>{{ weights.vote_disagreed }}</td></tr>
+</tbody></table>
+<ul>
+  <li><strong>Vertrouwd</strong> (reputatie ≥ {{ trusted_reputation }} en account ≥ {{ trusted_days }} dagen): ruimer inzendquotum. Inzendingen worden nog steeds gemodereerd.</li>
+  <li><strong>Lage reputatie</strong> (≤ {{ low_reputation }}): één inzending per dag, en je meldingen tellen niet mee voor het automatisch verbergen van tools (moderatoren zien ze wel).</li>
+  <li><strong>Reviewers</strong> zijn vertrouwde leden die door moderatoren worden aangeduid. Ze geven aanbevelingen bij inzendingen; de beslissing blijft bij een moderator.</li>
+  <li><strong>Bezwaar</strong>: tegen het weigeren of verbergen van je inzending kun je één keer per beslissing bezwaar maken via je account. Een andere moderator dan wie de beslissing nam, behandelt het.</li>
+</ul>
 <p>Vermoed je misbruik? Gebruik de meldknop bij de tool of mail {{ ABUSE_CONTACT }}.</p>
 {% endblock %}

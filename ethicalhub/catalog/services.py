@@ -57,11 +57,13 @@ def create_submission(*, user, data: dict, tag_names: list[str]) -> Tool:
 @transaction.atomic
 def create_report(*, tool: Tool, reporter, reason: str, details: str) -> Report:
     report = Report.objects.create(tool=tool, reporter=reporter, reason=reason, details=details)
-    # Only established, unrestricted accounts count: throwaway accounts cannot hide a tool on their own.
+    # Only established, unrestricted accounts without low reputation count:
+    # throwaway or abusive accounts cannot hide a tool on their own.
     min_joined = timezone.now() - timezone.timedelta(hours=settings.REPORT_MIN_ACCOUNT_AGE_HOURS)
     severe_reporters = (
         Report.objects.filter(tool=tool, status=Report.Status.OPEN, reason__in=Report.SEVERE_REASONS,
-                              reporter__date_joined__lte=min_joined, reporter__profile__is_restricted=False)
+                              reporter__date_joined__lte=min_joined, reporter__profile__is_restricted=False,
+                              reporter__profile__reputation__gt=settings.LOW_REPUTATION_THRESHOLD)
         .values("reporter").distinct().count()
     )
     if severe_reporters >= settings.REPORT_AUTO_HIDE_THRESHOLD and not tool.is_hidden:
@@ -98,6 +100,32 @@ def moderate_tool(*, tool: Tool, moderator, action: str, note: str = "") -> None
     tool.save()
     ModerationAction.objects.create(tool=tool, actor=moderator, action=action, note=note[:500])
     logger.info("moderation tool=%s action=%s by=%s", tool.pk, action, moderator.pk)
+    _notify_submitter(tool, action, note, moderator)
+    if action in (A.APPROVE, A.REJECT):
+        from moderation.services import after_decision
+
+        after_decision(tool)
+
+
+SUBMITTER_MESSAGES = {
+    "approve": "Je inzending {name} is goedgekeurd en staat nu in de catalogus.",
+    "reject": "Je inzending {name} is geweigerd.",
+    "hide": "Je tool {name} is verborgen door de moderatie.",
+    "restore": "Je tool {name} is weer zichtbaar.",
+}
+
+
+def _notify_submitter(tool: Tool, action: str, note: str, moderator) -> None:
+    from moderation.services import notify
+
+    if tool.submitted_by_id is None or tool.submitted_by_id == moderator.pk or action not in SUBMITTER_MESSAGES:
+        return
+    message = SUBMITTER_MESSAGES[action].format(name=tool.name)
+    if note and action in ("reject", "hide"):
+        message += f" Reden: {note}"
+    if action in ("reject", "hide"):
+        message += " Je kunt bezwaar maken via je account."
+    notify(tool.submitted_by, message, tool.get_absolute_url())
 
 
 @transaction.atomic
@@ -107,3 +135,9 @@ def handle_report(*, report: Report, moderator, resolve: bool, note: str = "") -
     report.save()
     action = ModerationAction.Action.RESOLVE_REPORT if resolve else ModerationAction.Action.DISMISS_REPORT
     ModerationAction.objects.create(tool=report.tool, report=report, actor=moderator, action=action, note=note[:500])
+    from moderation.reputation import recompute
+    from moderation.services import notify
+
+    outcome = "is behandeld en er is actie ondernomen" if resolve else "is bekeken; er was geen actie nodig"
+    notify(report.reporter, f"Je melding over {report.tool.name} {outcome}.", "/account/")
+    recompute(report.reporter)

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Berichten{% endblock %}
+{% block content %}
+<h1>Berichten</h1>
+{% if unread_notifications %}<form method="post">{% csrf_token %}<button class="btn secondary">Alles als gelezen markeren</button></form>{% endif %}
+<ul class="notifications">
+{% for n in items %}
+  <li class="box{% if not n.read_at %} unread{% endif %}">
+    <span class="meta">{{ n.created_at|date:"d-m-Y H:i" }}</span><br>
+    {% if n.url %}<a href="{{ n.url }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}
+  </li>
+{% empty %}<li>Nog geen berichten.</li>{% endfor %}
+</ul>
+{% endblock %}

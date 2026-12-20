@@ -1,7 +1,9 @@
+from django.conf import settings
 from django.shortcuts import render
 
 from catalog.models import Category, Tool
 from learning.models import LearningPath
+from moderation.reputation import WEIGHTS
 
 from .policy import REFUSED_CATEGORIES
 
@@ -18,7 +20,11 @@ def terms(request):
 
 
 def policy(request):
-    return render(request, "core/policy.html", {"refused": REFUSED_CATEGORIES})
+    return render(request, "core/policy.html", {
+        "refused": REFUSED_CATEGORIES, "weights": WEIGHTS,
+        "trusted_reputation": settings.TRUSTED_REPUTATION, "trusted_days": settings.TRUSTED_MIN_ACCOUNT_DAYS,
+        "low_reputation": settings.LOW_REPUTATION_THRESHOLD,
+    })
 
 
 def error_403(request, exception=None):

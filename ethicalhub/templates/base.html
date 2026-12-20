@@ -16,7 +16,9 @@
     <a href="{% url 'catalog:submit' %}">Tool inzenden</a>
     <a href="{% url 'core:policy' %}">Beleid</a>
     {% if perms.catalog.moderate_tool %}<a href="{% url 'catalog:moderation_queue' %}">Moderatie</a>{% endif %}
+    {% if perms.catalog.review_tool or perms.catalog.moderate_tool %}<a href="{% url 'moderation:review_queue' %}">Beoordelen</a>{% endif %}
     {% if user.is_authenticated %}
+      <a href="{% url 'moderation:notifications' %}">Berichten{% if unread_notifications %} <span class="badge ok">{{ unread_notifications }}</span>{% endif %}</a>
       <a href="{% url 'accounts:dashboard' %}">{{ user.username }}</a>
       <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}<button class="linklike">Uitloggen</button></form>
     {% else %}

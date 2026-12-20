@@ -3,12 +3,27 @@
 <h1>Mijn account</h1>
 <p>Voorwaarden: {% if profile.has_current_terms %}akkoord met versie {{ profile.terms_version }} op {{ profile.terms_accepted_at|date:"d-m-Y H:i" }}{% else %}<a href="{% url 'accounts:accept_terms' %}">accepteer de huidige versie</a>{% endif %}.
 {% if profile.is_restricted %}<br><strong>Je account is beperkt door de moderatie.</strong>{% endif %}</p>
+<p>Reputatie: <strong>{{ profile.reputation }}</strong> <span class="badge">{{ tier_label }}</span> · je kunt {{ submission_cap }} tool{{ submission_cap|pluralize:"s" }} per 24 uur inzenden. <a href="{% url 'core:policy' %}#reputatie">Hoe werkt reputatie?</a></p>
+
 <h2>Mijn inzendingen</h2>
 {% if submissions %}
-<table class="table"><thead><tr><th>Tool</th><th>Categorie</th><th>Status</th><th>Ingezonden</th></tr></thead><tbody>
-{% for t in submissions %}<tr><td><a href="{{ t.get_absolute_url }}">{{ t.name }}</a></td><td>{{ t.category }}</td><td>{{ t.get_status_display }}{% if t.is_hidden %} (verborgen){% endif %}</td><td>{{ t.created_at|date:"d-m-Y" }}</td></tr>{% endfor %}
+<table class="table"><thead><tr><th>Tool</th><th>Categorie</th><th>Status</th><th>Ingezonden</th><th></th></tr></thead><tbody>
+{% for t in submissions %}<tr>
+  <td><a href="{{ t.get_absolute_url }}">{{ t.name }}</a></td><td>{{ t.category }}</td>
+  <td>{{ t.get_status_display }}{% if t.is_hidden %} (verborgen){% endif %}{% if t.decision_note %}<br><small class="help">Reden: {{ t.decision_note }}</small>{% endif %}</td>
+  <td>{{ t.created_at|date:"d-m-Y" }}</td>
+  <td>{% if t.can_appeal %}<a href="{% url 'moderation:appeal' t.slug %}">Bezwaar maken</a>{% endif %}</td>
+</tr>{% endfor %}
 </tbody></table>
 {% else %}<p>Nog geen inzendingen. <a href="{% url 'catalog:submit' %}">Zend een tool in</a>.</p>{% endif %}
+
+{% if appeals %}
+<h2>Mijn bezwaren</h2>
+<table class="table"><thead><tr><th>Tool</th><th>Beslissing</th><th>Status</th><th>Toelichting moderator</th></tr></thead><tbody>
+{% for a in appeals %}<tr><td>{{ a.tool.name }}</td><td>{{ a.decision }}</td><td>{{ a.get_status_display }}</td><td>{{ a.decision_note }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+
 <h2>Mijn meldingen</h2>
 {% if reports %}<ul>{% for r in reports %}<li>{{ r.tool.name }}: {{ r.get_reason_display }} – {{ r.get_status_display }}</li>{% endfor %}</ul>{% else %}<p>Geen meldingen.</p>{% endif %}
 {% endblock %}
