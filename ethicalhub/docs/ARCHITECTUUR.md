@@ -26,6 +26,9 @@ Eén taal en een LTS-versie beperken het onderhoud.
 | `License` | name, spdx_id, url, is_open_source | Filter "alleen open source" |
 | `Tag` | name, slug | Max. 8 per tool, gevalideerd |
 | `Tool` | name, slug, category, tags, license, summary, purpose, legal_notes, install_instructions, practice_environment, disclosure_context, homepage/source/docs_url, platforms, level, is_curated, status (pending/approved/rejected), is_hidden, hidden_reason, flag_reasons, submitted_by, reviewed_by/at | Alleen `approved` + niet verborgen is publiek |
+| `LearningPath` | title, slug, role (student/pentester/bugbounty/blueteam/ctf), level, summary, introduction, estimated_hours, is_published | Redactioneel beheerd (admin/seed), geen community-inzendingen |
+| `PathStep` | path, order, title, tool (optioneel), explanation, exercise | Link naar een tool alleen zolang die publiek zichtbaar is |
+| `StepProgress` | user, step, completed_at | Eigen voortgang per gebruiker |
 | `ToolVersion` | tool, version, released_on, release_notes_url, is_latest | Uniek per tool+versie |
 | `Rating` | tool, user, score 1–5, comment | Eén per gebruiker per tool (DB-constraint) |
 | `Report` | tool, reporter, reason, details, status, handled_by/at, resolution_note | Eén open melding per gebruiker per tool |
@@ -39,6 +42,8 @@ Eén taal en een LTS-versie beperken het onderhoud.
 |---|---|
 | `/` | Zoekbalk, categorieën, startpunt voor beginners |
 | `/tools/` | Bladeren, zoeken, filteren (categorie, niveau, tag, open source), sorteren |
+| `/leerpaden/` | Leerpaden per rol en niveau, met eigen voortgang |
+| `/leerpaden/<slug>/` | Stappen met uitleg, opdracht (lab/oefenplatform) en link naar de tool |
 | `/tools/<slug>/` | Detail: doel, juridisch, installatie, oefenomgeving, versie, beoordelen, melden |
 | `/ga-naar/<slug>/<soort>/` | Tussenpagina met waarschuwing, gelogde redirect naar officiële bron |
 | `/tools/inzenden/` | Inzendformulier (login + akkoord + accountleeftijd) |
@@ -103,7 +108,7 @@ instelbaar pad, `no-store` voor ingelogde pagina's, kleine request-bodies.
 
 ## 7. Roadmap
 
-1. **Zoeken en ontdekken:** PostgreSQL full-text search (met Nederlandse en Engelse configuratie), leerpaden per niveau en rol (pentester, SOC, CTF).
+1. ~~**Zoeken en ontdekken:** PostgreSQL full-text search en leerpaden per niveau en rol.~~ Gedaan: gewogen full-text search (Nederlandse stemming, prefix-matching, websearch-operatoren) en vijf leerpaden met voortgang. Vervolg: GIN-index via een gegenereerde `search_vector`-kolom zodra de catalogus groeit, en `pg_trgm` voor tikfouten.
 2. **Integriteit van bronnen:** periodieke job die repositories controleert (bestaat nog, archived, eigenaar gewijzigd, laatste release) en versies bijwerkt via de GitHub/GitLab-API; gewijzigde tools terug naar herbeoordeling.
 3. **Moderatie volwassener maken:** reputatiescore (goedgekeurde inzendingen, terechte meldingen), trusted reviewers, bezwaarprocedure, notificaties naar moderatoren.
 4. **Accountbeveiliging:** optionele TOTP-2FA (verplicht voor moderatoren), wachtwoordherstel via e-mail, controle tegen gelekte wachtwoorden (k-anonimiteit, HIBP-API).

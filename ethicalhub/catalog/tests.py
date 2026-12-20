@@ -3,6 +3,9 @@ from django.contrib.auth.models import Group, User
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from unittest import skipUnless
+
+from django.db import connection
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -110,6 +113,48 @@ class OutboundTests(BaseTest):
         url = reverse("catalog:outbound", args=["nmap", "source"])
         codes = [self.client.post(url, {"ack": "1"}).status_code for _ in range(3)]
         self.assertEqual(codes, [302, 302, 429])
+
+
+class SearchTests(BaseTest):
+    def _names(self, **params):
+        r = self.client.get(reverse("catalog:tool_list"), params)
+        return [t.name for t in r.context["page"]]
+
+    def test_name_match_ranks_first(self):
+        names = self._names(q="nmap")
+        self.assertEqual(names[0], "Nmap")
+
+    def test_searches_tags_categories_and_prose(self):
+        self.assertIn("sqlmap", self._names(q="sqli"))  # Tag.
+        self.assertIn("Autopsy", self._names(q="forensics"))  # Category name.
+        self.assertIn("Hashcat", self._names(q="hash", category="wachtwoorden"))
+
+    def test_no_duplicates_and_explicit_sort_wins(self):
+        names = self._names(q="web")
+        self.assertEqual(len(names), len(set(names)))
+        by_name = list(Tool.objects.filter(name__in=names).order_by("name").values_list("name", flat=True))
+        self.assertEqual(self._names(q="web", sort="name"), by_name)
+
+    def test_pending_tools_never_found(self):
+        Tool.objects.filter(slug="nmap").update(status=Tool.Status.PENDING)
+        self.assertNotIn("Nmap", self._names(q="nmap"))
+
+
+@skipUnless(connection.vendor == "postgresql", "PostgreSQL full-text search only")
+class PostgresFullTextSearchTests(SearchTests):
+    def test_plain_words_are_ored_and_ranked(self):
+        names = self._names(q="wachtwoorden kraken")
+        self.assertIn("John the Ripper", names)
+        self.assertIn("Hashcat", names)
+
+    def test_prefix_and_operators(self):
+        self.assertIn("Wireshark", self._names(q="wire"))
+        self.assertEqual(sorted(self._names(q='"intercepting proxy"')), ["Burp Suite Community Edition", "ZAP"])
+        self.assertNotIn("ZAP", self._names(q="web -proxy"))
+
+    def test_tsquery_syntax_in_input_is_harmless(self):
+        for q in ["a:* & b", "!!!", "x) | (y", "'; drop table catalog_tool; --"]:
+            self.assertEqual(self.client.get(reverse("catalog:tool_list"), {"q": q}).status_code, 200)
 
 
 class SubmissionTests(BaseTest):

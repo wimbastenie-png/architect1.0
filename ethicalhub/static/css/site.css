@@ -77,3 +77,9 @@ textarea { min-height: 7rem; }
 .table th, .table td { text-align: left; border-bottom: 1px solid var(--line); padding: .45rem .5rem; vertical-align: top; }
 .pager { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
 .prose { max-width: 760px; }
+
+/* Learning paths */
+.steps { list-style: none; padding: 0; }
+.step.done { border-color: var(--accent); }
+.step h2 { margin-top: 0; font-size: 1.2rem; }
+.progress { width: 100%; max-width: 480px; height: .7rem; accent-color: var(--accent); }

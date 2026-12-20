@@ -12,6 +12,7 @@
   <a class="brand" href="{% url 'core:home' %}">{{ SITE_NAME }}</a>
   <nav>
     <a href="{% url 'catalog:tool_list' %}">Catalogus</a>
+    <a href="{% url 'learning:path_list' %}">Leerpaden</a>
     <a href="{% url 'catalog:submit' %}">Tool inzenden</a>
     <a href="{% url 'core:policy' %}">Beleid</a>
     {% if perms.catalog.moderate_tool %}<a href="{% url 'catalog:moderation_queue' %}">Moderatie</a>{% endif %}
