@@ -23,6 +23,7 @@ from learning.models import LearningPath
 from . import services
 from .forms import ModerationForm, RatingForm, ReportForm, ReportHandlingForm, SearchForm, ToolSubmissionForm
 from .search import search_tools
+from .sourcecheck import accept_current_source
 from .models import ModerationAction, OutboundClick, Rating, Report, Tool
 
 logger = logging.getLogger("security")
@@ -190,6 +191,7 @@ def moderation_queue(request):
         Report.objects.filter(status=Report.Status.OPEN).select_related("tool", "reporter").order_by("tool__name", "-created_at")
     )
     hidden = Tool.objects.filter(is_hidden=True, status=Tool.Status.APPROVED)
+    source_review = Tool.objects.filter(source_review_needed=True).exclude(status=Tool.Status.REJECTED)
     since = timezone.now() - timedelta(hours=24)
     top_clicks = (
         OutboundClick.objects.filter(created_at__gte=since).values("ip_hash").annotate(n=Count("id")).order_by("-n")[:10]
@@ -198,6 +200,7 @@ def moderation_queue(request):
         "pending": pending,
         "open_reports": open_reports,
         "hidden": hidden,
+        "source_review": source_review,
         "recent_actions": ModerationAction.objects.select_related("tool", "actor")[:25],
         "top_clicks": top_clicks,
     })
@@ -210,8 +213,12 @@ def moderate_tool(request, slug):
     tool = get_object_or_404(Tool, slug=slug)
     form = ModerationForm(request.POST)
     if form.is_valid():
-        if tool.submitted_by_id == request.user.pk and form.cleaned_data["action"] == "approve":
+        action = form.cleaned_data["action"]
+        if tool.submitted_by_id == request.user.pk and action in ("approve", "source_ok"):
             messages.error(request, "Vier-ogenprincipe: je kunt je eigen inzending niet goedkeuren.")
+        elif action == "source_ok":
+            accept_current_source(tool, request.user, form.cleaned_data["note"])
+            messages.success(request, f"{tool.name}: bron als akkoord gemarkeerd.")
         else:
             services.moderate_tool(tool=tool, moderator=request.user, **form.cleaned_data)
             messages.success(request, f"{tool.name}: {form.cleaned_data['action']} uitgevoerd.")

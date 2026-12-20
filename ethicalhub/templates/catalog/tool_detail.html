@@ -1,6 +1,8 @@
 {% extends "base.html" %}{% block title %}{{ tool.name }}{% endblock %}
 {% block content %}
 {% if not tool.is_visible %}<div class="warn">Niet publiek zichtbaar: {{ tool.get_status_display }}{% if tool.is_hidden %} – {{ tool.hidden_reason }}{% endif %}</div>{% endif %}
+{% if tool.source_status == "archived" %}<div class="warn">De makers hebben deze repository gearchiveerd: er komen geen updates of beveiligingsfixes meer. Overweeg een actief onderhouden alternatief.</div>{% endif %}
+{% if tool.source_review_needed and perms.catalog.moderate_tool %}<div class="warn"><strong>Broncontrole:</strong> {{ tool.get_source_status_display }} – {{ tool.source_note }}</div>{% endif %}
 <p class="crumbs"><a href="{% url 'catalog:tool_list' %}">Catalogus</a> › <a href="{% url 'catalog:tool_list' %}?category={{ tool.category.slug }}">{{ tool.category.name }}</a></p>
 <h1>{{ tool.name }}</h1>
 <p class="lead">{{ tool.summary }}</p>
@@ -22,6 +24,7 @@
   <section><h2>Veilig oefenen</h2><p>{{ tool.practice_environment|linebreaksbr }}</p></section>
   {% if tool.disclosure_context %}<section><h2>Disclosure-context</h2><p>{{ tool.disclosure_context|linebreaksbr }}</p></section>{% endif %}
 </div>
+{% if tool.source_checked_at and tool.source_status != "error" %}<p class="meta">Bron automatisch gecontroleerd op {{ tool.source_checked_at|date:"d-m-Y" }}{% if tool.source_pushed_at %} · laatste activiteit in de repository: {{ tool.source_pushed_at|date:"d-m-Y" }}{% endif %}.</p>{% endif %}
 {% if learning_paths %}<p>Komt voor in leerpaden: {% for p in learning_paths %}<a href="{{ p.get_absolute_url }}">{{ p.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% if tool.tags.all %}<p>Tags: {% for t in tool.tags.all %}<a class="tag" href="{% url 'catalog:tool_list' %}?tag={{ t.slug }}">{{ t.name }}</a> {% endfor %}</p>{% endif %}
 {% if tool.flag_reasons and perms.catalog.moderate_tool %}<div class="warn"><strong>Automatische signalen:</strong> {{ tool.flag_reasons|linebreaksbr }}</div>{% endif %}

@@ -32,6 +32,22 @@ Met PostgreSQL (`POSTGRES_DB` gezet) gebruikt de catalogus gewogen full-text sea
 stemming, prefix-matching (`wire` vindt Wireshark) en operatoren (`"exacte zin"`, `-uitsluiten`, `or`).
 Op SQLite (lokaal) valt de zoekfunctie terug op een eenvoudige tekstmatch.
 
+## Broncontrole (dagelijks inplannen)
+
+`check_sources` controleert per tool of de officiële repository nog bestaat, gearchiveerd is, van
+eigenaar wisselde of vervangen werd (andere repository-id onder dezelfde link), en zet de laatste
+release als versie. Ondersteund: GitHub en GitLab.
+
+```bash
+python manage.py check_sources --dry-run          # tonen, niets wijzigen
+python manage.py check_sources --limit 200        # echte run, minst recent gecontroleerd eerst
+```
+
+Plan het dagelijks in, bv. met cron: `17 3 * * * cd /srv/ethicalhub && .venv/bin/python manage.py check_sources --limit 200`.
+Zet `GITHUB_TOKEN` (alleen leesrechten op publieke repositories) voor een hogere GitHub-limiet.
+Verdwenen of vervangen bronnen verbergen community-tools tot een moderator ze beoordeelt;
+gecureerde tools en eigendomsoverdrachten komen alleen in de wachtrij ("Broncontrole").
+
 ## Tests
 
 ```bash

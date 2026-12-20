@@ -89,6 +89,27 @@ class Tool(models.Model):
     hidden_reason = models.CharField(max_length=200, blank=True)
     flag_reasons = models.TextField(blank=True, help_text="Automatische signalen voor moderatoren.")
 
+    # --- Source integrity (filled by `manage.py check_sources`) ---
+    class SourceStatus(models.TextChoices):
+        UNCHECKED = "", "Nog niet gecontroleerd"
+        OK = "ok", "In orde"
+        ARCHIVED = "archived", "Gearchiveerd door de makers"
+        RENAMED = "renamed", "Hernoemd (zelfde eigenaar)"
+        TRANSFERRED = "transferred", "Overgedragen aan een andere eigenaar"
+        REPLACED = "replaced", "Vervangen door een andere repository"
+        MISSING = "missing", "Niet meer gevonden"
+        ERROR = "error", "Controle mislukt (tijdelijk)"
+        UNSUPPORTED = "unsupported", "Codehost niet automatisch controleerbaar"
+
+    source_status = models.CharField(max_length=20, choices=SourceStatus.choices, default="", blank=True, db_index=True)
+    source_checked_at = models.DateTimeField(null=True, blank=True)
+    source_pushed_at = models.DateTimeField(null=True, blank=True, help_text="Laatste activiteit in de repository.")
+    # Baseline approved by a moderator: a different id or owner means the link now points elsewhere.
+    source_repo_id = models.CharField(max_length=40, blank=True)
+    source_full_name = models.CharField(max_length=200, blank=True)
+    source_review_needed = models.BooleanField(default=False, db_index=True)
+    source_note = models.CharField(max_length=300, blank=True)
+
     submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="submitted_tools")
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_tools")
     reviewed_at = models.DateTimeField(null=True, blank=True)
@@ -226,6 +247,8 @@ class ModerationAction(models.Model):
         RESTORE = "restore", "Hersteld"
         AUTO_HIDE = "auto_hide", "Automatisch verborgen na meldingen"
         ESCALATE = "escalate", "Geëscaleerd na meldingen"
+        SOURCE_FLAG = "source_flag", "Broncontrole: herbeoordeling nodig"
+        SOURCE_OK = "source_ok", "Broncontrole: bron akkoord"
         RESOLVE_REPORT = "resolve_report", "Melding opgelost"
         DISMISS_REPORT = "dismiss_report", "Melding afgewezen"
 
@@ -241,3 +264,23 @@ class ModerationAction(models.Model):
 
     def __str__(self):
         return f"{self.get_action_display()} – {self.tool}"
+
+
+class SourceCheck(models.Model):
+    """History of automated source checks (one row per check)."""
+
+    tool = models.ForeignKey(Tool, on_delete=models.CASCADE, related_name="source_checks")
+    checked_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    status = models.CharField(max_length=20, choices=Tool.SourceStatus.choices, blank=True)
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    repo_id = models.CharField(max_length=40, blank=True)
+    full_name = models.CharField(max_length=200, blank=True)
+    archived = models.BooleanField(default=False)
+    latest_release = models.CharField(max_length=80, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-checked_at", "-id"]
+
+    def __str__(self):
+        return f"{self.tool} {self.get_status_display()} ({self.checked_at:%Y-%m-%d})"

@@ -34,6 +34,22 @@
 </div>
 {% empty %}<p>Geen open meldingen.</p>{% endfor %}
 
+<h2>Broncontrole: herbeoordeling nodig ({{ source_review|length }})</h2>
+<p class="help">De repository achter de link is verdwenen, vervangen of van eigenaar veranderd. Controleer of de link nog naar het officiële project wijst.</p>
+{% for t in source_review %}
+<div class="box flagged">
+  <p><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> – <strong>{{ t.get_source_status_display }}</strong>{% if t.is_curated %} · gecureerd{% endif %}{% if t.is_hidden %} · <em>verborgen</em>{% endif %}</p>
+  <p>{{ t.source_note }}</p>
+  <p>Link: <code>{{ t.source_url }}</code> · goedgekeurde bron: <code>{{ t.source_full_name|default:"?" }}</code></p>
+  <form method="post" action="{% url 'catalog:moderate_tool' t.slug %}" class="inline-form">{% csrf_token %}
+    <input name="note" maxlength="500" placeholder="Wat heb je gecontroleerd?">
+    <button class="btn" name="action" value="source_ok">Bron akkoord</button>
+    {% if not t.is_hidden %}<button class="btn danger" name="action" value="hide">Verbergen</button>{% endif %}
+    <button class="btn danger" name="action" value="reject">Weigeren</button>
+  </form>
+</div>
+{% empty %}<p>Geen bronnen die aandacht nodig hebben.</p>{% endfor %}
+
 <h2>Verborgen tools</h2>
 {% for t in hidden %}<p><a href="{{ t.get_absolute_url }}">{{ t.name }}</a> – {{ t.hidden_reason }}</p>{% empty %}<p>Geen.</p>{% endfor %}
 
